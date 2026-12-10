@@ -1,0 +1,1133 @@
+package com.zeustata.cuadernopolicial;
+
+import android.content.ClipData;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.net.Uri;
+import android.os.Bundle;
+import android.speech.RecognizerIntent;
+import android.text.Editable;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.TextWatcher;
+import android.text.style.BackgroundColorSpan;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
+import android.view.HapticFeedbackConstants;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.PopupMenu;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.zeustata.cuadernopolicial.data.AppPreferences;
+import com.zeustata.cuadernopolicial.data.AreaModel;
+import com.zeustata.cuadernopolicial.data.NoteModel;
+import com.zeustata.cuadernopolicial.data.NotebookStore;
+import com.zeustata.cuadernopolicial.data.PagePdfExporter;
+import com.zeustata.cuadernopolicial.data.UpdateChecker;
+import com.zeustata.cuadernopolicial.ui.AmbientAuroraView;
+import com.zeustata.cuadernopolicial.ui.DrawingCanvasView;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+
+public class MainActivity extends AppCompatActivity {
+    public static final String CURRENT_APP_VERSION = BuildConfig.VERSION_NAME;
+
+    private static final String[] AREA_COLOR_NAMES = new String[]{
+            "Azul Policial", "Esmeralda", "Ámbar", "Índigo", "Coral", "Turquesa"
+    };
+    private static final String[] AREA_COLOR_HEXES = new String[]{
+            "#38BDF8", "#10B981", "#F59E0B", "#818CF8", "#FB7185", "#2DD4BF"
+    };
+
+    private NotebookStore store;
+    private AppPreferences prefs;
+    private NotebookAdapter notebookAdapter;
+    private NoteAdapter pageAdapter;
+
+    // Navigation state
+    private AreaModel activeNotebook = null;
+    private NoteModel activePage = null;
+    private String pageSearchQuery = "";
+    private boolean isPenMode = true;
+    private String pendingCameraFileName = null;
+
+    // 3 Screens + Aurora
+    private AmbientAuroraView ambientAurora;
+    private View screenShelf;
+    private View screenPages;
+    private View screenEditor;
+
+    // Shelf views
+    private RecyclerView rvNotebooks;
+
+    // Pages views
+    private TextView tvActiveNotebookTitle;
+    private EditText etSearchPages;
+    private RecyclerView rvPages;
+    private TextView tvEmptyPages;
+
+    // Editor views
+    private EditText etPageTitle;
+    private View containerTextEditor;
+    private TextView tvPinFocusBanner;
+    private EditText etPageContent;
+    private DrawingCanvasView drawingCanvas;
+    private View toolbarPen;
+    private TextView btnModePen;
+    private TextView btnModeText;
+    private TextView btnPenPaper;
+    private TextView btnPenStylusOnly;
+    private TextView btnPenPin;
+    private TextView btnPageRemovePhoto;
+
+    // Launchers
+    private ActivityResultLauncher<Uri> takePictureLauncher;
+    private ActivityResultLauncher<String> pickGalleryLauncher;
+    private ActivityResultLauncher<Intent> exportBackupLauncher;
+    private ActivityResultLauncher<Intent> importBackupLauncher;
+    private ActivityResultLauncher<Intent> exportSaveAsLauncher;
+    private ActivityResultLauncher<Intent> speechLauncher;
+
+    private String pendingExportFormat = "pdf"; // "pdf", "docx", "txt"
+    private EditText activeDictationTarget = null;
+    private boolean redTriangleMode = false;
+    private String activeToolId = "blue"; // "pin", "blue", "white", "red", "highlight", "eraser"
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        prefs = new AppPreferences(this);
+        applyScreenshotProtection();
+        setContentView(R.layout.activity_main);
+
+        store = new NotebookStore(this);
+
+        View root = findViewById(R.id.root_main);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            v.setPadding(sys.left, sys.top, sys.right, sys.bottom);
+            return insets;
+        });
+
+        setupLaunchers();
+        bindViews();
+        setupListeners();
+        setupBackNavigation();
+
+        showShelfScreen();
+        checkForUpdates(true);
+    }
+
+    private void applyScreenshotProtection() {
+        if (prefs.isFlagSecureEnabled()) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        }
+    }
+
+    private void setupLaunchers() {
+        takePictureLauncher = registerForActivityResult(
+                new ActivityResultContracts.TakePicture(),
+                success -> {
+                    if (success && pendingCameraFileName != null && activePage != null) {
+                        activePage.imageFileName = pendingCameraFileName;
+                        loadPhotoIntoCanvas(pendingCameraFileName);
+                        setEditorMode(true);
+                        saveActivePageSilent();
+                        Toast.makeText(this, "Foto añadida · Ya puedes rodear y apuntar con el lápiz", Toast.LENGTH_SHORT).show();
+                    }
+                    pendingCameraFileName = null;
+                });
+
+        pickGalleryLauncher = registerForActivityResult(
+                new ActivityResultContracts.GetContent(),
+                uri -> {
+                    if (uri != null && activePage != null) {
+                        String savedName = copyImageFromUriToInternal(uri);
+                        if (savedName != null) {
+                            activePage.imageFileName = savedName;
+                            loadPhotoIntoCanvas(savedName);
+                            setEditorMode(true);
+                            saveActivePageSilent();
+                            Toast.makeText(this, "Imagen añadida · Ya puedes apuntar encima con el lápiz", Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(this, "No se pudo cargar la imagen", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+
+        exportBackupLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                        Uri uri = result.getData().getData();
+                        if (uri != null) {
+                            try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                                if (os != null && store.exportFullBackupZip(os, getPageImagesDir())) {
+                                    Toast.makeText(this, "Copia completa (.zip con fotos) guardada en local", Toast.LENGTH_LONG).show();
+                                } else {
+                                    Toast.makeText(this, "Error al guardar copia", Toast.LENGTH_LONG).show();
+                                }
+                            } catch (Exception e) {
+                                Toast.makeText(this, "Error al guardar copia", Toast.LENGTH_LONG).show();
+                            }
+                        }
+                    }
+                });
+
+        importBackupLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                        Uri uri = result.getData().getData();
+                        if (uri != null) {
+                            boolean ok = false;
+                            try (InputStream is = getContentResolver().openInputStream(uri)) {
+                                if (is != null) {
+                                    ok = store.importFullBackupZip(is, getPageImagesDir());
+                                }
+                            } catch (Exception ignored) {
+                            }
+                            if (!ok) {
+                                // Retrocompatibilidad con copias antiguas .json
+                                String json = readTextFromUri(uri);
+                                ok = json != null && store.importBackupJson(json);
+                            }
+                            if (ok) {
+                                showShelfScreen();
+                                Toast.makeText(this, "Copia restaurada (apuntes y fotos)", Toast.LENGTH_LONG).show();
+                            } else {
+                                Toast.makeText(this, "Archivo de copia no válido", Toast.LENGTH_LONG).show();
+                            }
+                        }
+                    }
+                });
+
+        exportSaveAsLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == RESULT_OK && result.getData() != null && activePage != null) {
+                        Uri uri = result.getData().getData();
+                        if (uri != null) {
+                            try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                                if (os != null) {
+                                    writeExportToStream(os, pendingExportFormat);
+                                    Toast.makeText(this, "Exportado correctamente (" + pendingExportFormat.toUpperCase() + ")", Toast.LENGTH_SHORT).show();
+                                }
+                            } catch (Exception e) {
+                                Toast.makeText(this, "Error al exportar archivo", Toast.LENGTH_LONG).show();
+                            }
+                        }
+                    }
+                });
+
+        speechLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                        java.util.ArrayList<String> matches = result.getData()
+                                .getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                        if (matches != null && !matches.isEmpty() && activeDictationTarget != null) {
+                            String spoken = matches.get(0).trim();
+                            if (!spoken.isEmpty()) {
+                                String cur = activeDictationTarget.getText().toString();
+                                String sep = cur.trim().isEmpty() ? "" : (cur.endsWith(" ") || cur.endsWith("\n") ? "" : " ");
+                                activeDictationTarget.append(sep + spoken);
+                            }
+                        }
+                    }
+                });
+    }
+
+    private void bindViews() {
+        ambientAurora = findViewById(R.id.ambient_aurora);
+        screenShelf = findViewById(R.id.screen_shelf);
+        screenPages = findViewById(R.id.screen_pages);
+        screenEditor = findViewById(R.id.screen_editor);
+
+        TextView brandTitle = findViewById(R.id.tv_shelf_brand);
+        brandTitle.post(() -> {
+            float width = brandTitle.getPaint().measureText(brandTitle.getText().toString());
+            if (width > 0) {
+                Shader shader = new LinearGradient(0, 0, width, 0,
+                        new int[]{Color.parseColor("#38BDF8"), Color.parseColor("#F8FAFC"), Color.parseColor("#FACC15")},
+                        new float[]{0f, 0.55f, 1f},
+                        Shader.TileMode.CLAMP);
+                brandTitle.getPaint().setShader(shader);
+                brandTitle.invalidate();
+            }
+        });
+
+        TextView versionBadge = findViewById(R.id.btn_version_badge);
+        versionBadge.setText("v" + CURRENT_APP_VERSION);
+        versionBadge.setOnClickListener(v -> showChangelogDialog());
+
+        rvNotebooks = findViewById(R.id.rv_notebooks);
+        int spanCount = getResources().getConfiguration().smallestScreenWidthDp >= 600 ? 3 : 2;
+        rvNotebooks.setLayoutManager(new GridLayoutManager(this, spanCount));
+        notebookAdapter = new NotebookAdapter(store, this::openNotebook);
+        rvNotebooks.setAdapter(notebookAdapter);
+
+        tvActiveNotebookTitle = findViewById(R.id.tv_active_notebook_title);
+        etSearchPages = findViewById(R.id.et_search_pages);
+        rvPages = findViewById(R.id.rv_pages);
+        tvEmptyPages = findViewById(R.id.tv_empty_pages);
+        rvPages.setLayoutManager(new LinearLayoutManager(this));
+        pageAdapter = new NoteAdapter(store, this::openPage);
+        rvPages.setAdapter(pageAdapter);
+
+        etPageTitle = findViewById(R.id.et_page_title);
+        containerTextEditor = findViewById(R.id.container_text_editor);
+        tvPinFocusBanner = findViewById(R.id.tv_pin_focus_banner);
+        etPageContent = findViewById(R.id.et_page_content);
+        drawingCanvas = findViewById(R.id.drawing_canvas);
+        toolbarPen = findViewById(R.id.toolbar_pen);
+        btnModePen = findViewById(R.id.btn_mode_pen);
+        btnModeText = findViewById(R.id.btn_mode_text);
+        btnPenPaper = findViewById(R.id.btn_pen_paper);
+        btnPenStylusOnly = findViewById(R.id.btn_pen_stylus_only);
+        btnPenPin = findViewById(R.id.btn_pen_pin);
+        btnPageRemovePhoto = findViewById(R.id.btn_page_remove_photo);
+    }
+
+    private void setupListeners() {
+        findViewById(R.id.btn_menu_options).setOnClickListener(this::showOptionsMenu);
+        findViewById(R.id.btn_new_notebook).setOnClickListener(v -> showAddNotebookDialog());
+
+        findViewById(R.id.btn_back_to_shelf).setOnClickListener(v -> showShelfScreen());
+        findViewById(R.id.btn_new_page).setOnClickListener(v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            createNewPage();
+        });
+
+        etSearchPages.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                pageSearchQuery = s != null ? s.toString() : "";
+                refreshPagesList();
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+
+        findViewById(R.id.btn_back_to_pages).setOnClickListener(v -> {
+            saveActivePageSilent();
+            showPagesScreen();
+        });
+
+        btnModePen.setOnClickListener(v -> setEditorMode(true));
+        btnModeText.setOnClickListener(v -> setEditorMode(false));
+
+        findViewById(R.id.btn_page_dictate).setOnClickListener(v -> {
+            setEditorMode(false);
+            launchVoiceDictation(etPageContent);
+        });
+
+        findViewById(R.id.btn_page_photo).setOnClickListener(v -> showPhotoSourceDialog());
+        findViewById(R.id.btn_page_save).setOnClickListener(v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.CONFIRM);
+            saveActivePageSilent();
+            Toast.makeText(this, "Página guardada", Toast.LENGTH_SHORT).show();
+        });
+
+        // Pen tools
+        btnPenPin.setOnClickListener(v -> {
+            boolean next = !drawingCanvas.isPinMode();
+            drawingCanvas.setPinMode(next);
+            activeToolId = next ? "pin" : "blue";
+            updateToolHighlights();
+            if (next) {
+                Toast.makeText(this, "Toca en la foto donde quieras poner el punto ①", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        drawingCanvas.setPinListener(new DrawingCanvasView.PinListener() {
+            @Override
+            public void onPinTapped(DrawingCanvasView.PinMarker pin) {
+                showPinDetailDialog(pin);
+            }
+
+            @Override
+            public void onAddPinRequested(float nx, float ny) {
+                showCreatePinDialog(nx, ny);
+            }
+        });
+
+        findViewById(R.id.btn_pen_blue).setOnClickListener(v -> {
+            drawingCanvas.setPenTool(Color.parseColor("#38BDF8"), 3.4f, false, "oval");
+            activeToolId = "blue";
+            updateToolHighlights();
+            Toast.makeText(this, "◯ Rodear (círculo / óvalo perfecto)", Toast.LENGTH_SHORT).show();
+        });
+        findViewById(R.id.btn_pen_white).setOnClickListener(v -> {
+            drawingCanvas.setPenTool(Color.parseColor("#F8FAFC"), 3.2f, false, "free");
+            activeToolId = "white";
+            updateToolHighlights();
+            Toast.makeText(this, "✎ Libre (mano alzada)", Toast.LENGTH_SHORT).show();
+        });
+        TextView btnRed = findViewById(R.id.btn_pen_red);
+        btnRed.setOnClickListener(v -> {
+            if ("red".equals(activeToolId)) {
+                redTriangleMode = !redTriangleMode;
+            }
+            String shape = redTriangleMode ? "triangle" : "rect";
+            btnRed.setText(redTriangleMode ? "△ Triángulo" : "▭ Recuadro");
+            drawingCanvas.setPenTool(Color.parseColor("#FB7185"), 3.4f, false, shape);
+            activeToolId = "red";
+            updateToolHighlights();
+            Toast.makeText(this, redTriangleMode ? "△ Triángulo rojo" : "▭ Recuadro rojo", Toast.LENGTH_SHORT).show();
+        });
+        findViewById(R.id.btn_pen_highlight).setOnClickListener(v -> {
+            drawingCanvas.setPenTool(Color.parseColor("#FACC15"), 14f, true, "free");
+            activeToolId = "highlight";
+            updateToolHighlights();
+            Toast.makeText(this, "🖍 Subrayador recto", Toast.LENGTH_SHORT).show();
+        });
+        findViewById(R.id.btn_pen_eraser).setOnClickListener(v -> {
+            drawingCanvas.setEraserMode(true);
+            activeToolId = "eraser";
+            updateToolHighlights();
+            Toast.makeText(this, "⌫ Goma (toca un trazo o forma)", Toast.LENGTH_SHORT).show();
+        });
+        findViewById(R.id.btn_pen_undo).setOnClickListener(v -> drawingCanvas.undo());
+
+        btnPenPaper.setOnClickListener(v -> {
+            String cur = drawingCanvas.getPaperStyle();
+            String next = "grid".equals(cur) ? "lined" : ("lined".equals(cur) ? "plain" : "grid");
+            drawingCanvas.setPaperStyle(next);
+            updatePaperButtonLabel(next);
+        });
+
+        btnPenStylusOnly.setOnClickListener(v -> {
+            boolean next = !drawingCanvas.isStylusOnlyMode();
+            drawingCanvas.setStylusOnlyMode(next);
+            btnPenStylusOnly.setText(next ? "✋ Palma ON" : "✋ Palma");
+            btnPenStylusOnly.setTextColor(getColor(next ? R.color.accent_emerald : R.color.text_primary));
+        });
+
+        findViewById(R.id.btn_pen_reset_zoom).setOnClickListener(v -> {
+            drawingCanvas.resetZoom();
+            Toast.makeText(this, "Zoom 100 %", Toast.LENGTH_SHORT).show();
+        });
+
+        findViewById(R.id.btn_page_export).setOnClickListener(v -> {
+            if (activePage == null) return;
+            saveActivePageSilent();
+            showExportFormatDialog();
+        });
+
+        btnPageRemovePhoto.setOnClickListener(v -> {
+            if (activePage != null) {
+                activePage.imageFileName = "";
+                drawingCanvas.setBackgroundPhoto(null);
+                btnPageRemovePhoto.setVisibility(View.GONE);
+                saveActivePageSilent();
+            }
+        });
+
+        findViewById(R.id.btn_page_delete).setOnClickListener(v -> confirmDeleteActivePage());
+    }
+
+    private void setupBackNavigation() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (screenEditor.getVisibility() == View.VISIBLE) {
+                    saveActivePageSilent();
+                    showPagesScreen();
+                } else if (screenPages.getVisibility() == View.VISIBLE) {
+                    showShelfScreen();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (screenEditor.getVisibility() != View.VISIBLE && ambientAurora != null) {
+            ambientAurora.startAurora();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (ambientAurora != null) {
+            ambientAurora.pauseAurora();
+        }
+    }
+
+    private void showShelfScreen() {
+        screenShelf.setVisibility(View.VISIBLE);
+        screenPages.setVisibility(View.GONE);
+        screenEditor.setVisibility(View.GONE);
+        if (ambientAurora != null) {
+            ambientAurora.setVisibility(View.VISIBLE);
+            ambientAurora.startAurora();
+        }
+        notebookAdapter.submitList(store.getAreas());
+    }
+
+    private void openNotebook(AreaModel area) {
+        activeNotebook = area;
+        pageSearchQuery = "";
+        etSearchPages.setText("");
+        tvActiveNotebookTitle.setText(area.name);
+        showPagesScreen();
+    }
+
+    private void showPagesScreen() {
+        screenShelf.setVisibility(View.GONE);
+        screenPages.setVisibility(View.VISIBLE);
+        screenEditor.setVisibility(View.GONE);
+        if (ambientAurora != null) {
+            ambientAurora.setVisibility(View.VISIBLE);
+            ambientAurora.startAurora();
+        }
+        refreshPagesList();
+    }
+
+    private void refreshPagesList() {
+        if (activeNotebook == null) return;
+        List<NoteModel> list = store.getFilteredNotes(activeNotebook.id, "", "", pageSearchQuery);
+        pageAdapter.submitList(list);
+        tvEmptyPages.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private void createNewPage() {
+        if (activeNotebook == null) return;
+        NoteModel page = new NoteModel();
+        page.areaId = activeNotebook.id;
+        page.title = "";
+        page.content = "";
+        page.strokesJson = "[]";
+        page.paperStyle = "grid";
+        openPage(page);
+    }
+
+    private void openPage(NoteModel page) {
+        activePage = page;
+        screenShelf.setVisibility(View.GONE);
+        screenPages.setVisibility(View.GONE);
+        screenEditor.setVisibility(View.VISIBLE);
+        if (ambientAurora != null) {
+            ambientAurora.pauseAurora();
+            ambientAurora.setVisibility(View.GONE);
+        }
+
+        etPageTitle.setText(page.title);
+        etPageContent.setText(page.content);
+        drawingCanvas.setPaperStyle(page.paperStyle);
+        updatePaperButtonLabel(page.paperStyle);
+        drawingCanvas.importStrokesJson(page.strokesJson);
+        drawingCanvas.importPinsJson(page.pinsJson);
+        drawingCanvas.resetZoom();
+        drawingCanvas.setPinMode(false);
+        updatePinButtonState();
+
+        if (page.hasPhoto()) {
+            loadPhotoIntoCanvas(page.imageFileName);
+        } else {
+            drawingCanvas.setBackgroundPhoto(null);
+            btnPageRemovePhoto.setVisibility(View.GONE);
+        }
+
+        // Si la página tiene foto o trazos (o es nueva), abre directo en modo Lápiz; si solo tiene texto, abre en Texto
+        boolean openInPen = page.hasPhoto() || page.hasInk() || (page.content == null || page.content.trim().isEmpty());
+        setEditorMode(openInPen);
+    }
+
+    private void setEditorMode(boolean penMode) {
+        isPenMode = penMode;
+        drawingCanvas.setVisibility(penMode ? View.VISIBLE : View.GONE);
+        toolbarPen.setVisibility(penMode ? View.VISIBLE : View.GONE);
+        containerTextEditor.setVisibility(penMode ? View.GONE : View.VISIBLE);
+        if (penMode) {
+            tvPinFocusBanner.setVisibility(View.GONE);
+            clearTextHighlightSpans();
+        }
+
+        btnModePen.setBackgroundResource(penMode ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+        btnModePen.setTextColor(getColor(penMode ? R.color.accent_sky : R.color.text_secondary));
+        btnModeText.setBackgroundResource(!penMode ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+        btnModeText.setTextColor(getColor(!penMode ? R.color.accent_sky : R.color.text_secondary));
+    }
+
+    private void updatePaperButtonLabel(String style) {
+        if ("lined".equals(style)) {
+            btnPenPaper.setText("☰ Rayado");
+        } else if ("plain".equals(style)) {
+            btnPenPaper.setText("▢ Liso");
+        } else {
+            btnPenPaper.setText("⊞ Cuadrícula");
+        }
+    }
+
+    private void saveActivePageSilent() {
+        if (activePage == null) return;
+        String title = etPageTitle.getText().toString().trim();
+        String content = etPageContent.getText().toString();
+        String strokes = drawingCanvas.exportStrokesJson();
+
+        boolean isCompletelyEmpty = title.isEmpty()
+                && content.trim().isEmpty()
+                && !drawingCanvas.hasInk()
+                && !activePage.hasPhoto();
+        if (isCompletelyEmpty) return;
+
+        activePage.title = title.isEmpty() ? "Apunte " + activePage.getFormattedDate() : title;
+        activePage.content = content;
+        activePage.strokesJson = strokes;
+        activePage.pinsJson = drawingCanvas.exportPinsJson();
+        activePage.paperStyle = drawingCanvas.getPaperStyle();
+        store.upsertNote(activePage);
+    }
+
+    private void updatePinButtonState() {
+        updateToolHighlights();
+    }
+
+    private void updateToolHighlights() {
+        boolean pinActive = drawingCanvas.isPinMode();
+        if (pinActive) activeToolId = "pin";
+        else if ("pin".equals(activeToolId)) activeToolId = "blue";
+
+        btnPenPin.setBackgroundResource("pin".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+        btnPenPin.setText("pin".equals(activeToolId) ? "① Pin ON" : "① Pin");
+
+        findViewById(R.id.btn_pen_blue).setBackgroundResource("blue".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+        findViewById(R.id.btn_pen_white).setBackgroundResource("white".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+        findViewById(R.id.btn_pen_red).setBackgroundResource("red".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+        findViewById(R.id.btn_pen_highlight).setBackgroundResource("highlight".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+        findViewById(R.id.btn_pen_eraser).setBackgroundResource("eraser".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+    }
+
+    private void showCreatePinDialog(float nx, float ny) {
+        int nextNum = drawingCanvas.getNextPinNumber();
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int p = dp(18);
+        box.setPadding(p, dp(10), p, dp(4));
+
+        EditText et = new EditText(this);
+        et.setHint("Explicación del punto " + nextNum + " (escribe o dicta)…");
+        box.addView(et);
+
+        TextView btnDictate = new TextView(this);
+        btnDictate.setText("🎤 Dictar explicación por voz");
+        btnDictate.setTextColor(getColor(R.color.accent_gold));
+        btnDictate.setPadding(0, dp(10), 0, dp(4));
+        btnDictate.setOnClickListener(v -> launchVoiceDictation(et));
+        box.addView(btnDictate);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Nuevo punto " + nextNum)
+                .setView(box)
+                .setPositiveButton("Guardar punto", (d, w) -> {
+                    String explanation = et.getText().toString().trim();
+                    DrawingCanvasView.PinMarker pin = new DrawingCanvasView.PinMarker(nextNum, nx, ny, explanation);
+                    drawingCanvas.addPin(pin);
+                    drawingCanvas.setPinMode(false);
+                    updatePinButtonState();
+                    if (!explanation.isEmpty()) {
+                        syncPinTextIntoEditor(nextNum, explanation);
+                    }
+                    saveActivePageSilent();
+                })
+                .setNegativeButton("Cancelar", (d, w) -> {
+                    drawingCanvas.setPinMode(false);
+                    updatePinButtonState();
+                })
+                .show();
+    }
+
+    private void showPinDetailDialog(DrawingCanvasView.PinMarker pin) {
+        String display = (pin.text != null && !pin.text.trim().isEmpty())
+                ? pin.text.trim()
+                : extractNumberedLineFromText(pin.number);
+        if (display.isEmpty()) {
+            display = "(Sin explicación todavía. Pulsa «Ir al texto» o «Editar» para añadirla.)";
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Punto " + pin.number)
+                .setMessage(display)
+                .setPositiveButton("Ir al texto", (d, w) -> jumpToNumberInText(pin.number))
+                .setNeutralButton("Editar", (d, w) -> showEditPinDialog(pin))
+                .setNegativeButton("Quitar pin", (d, w) -> {
+                    drawingCanvas.removePin(pin);
+                    saveActivePageSilent();
+                })
+                .show();
+    }
+
+    private void showEditPinDialog(DrawingCanvasView.PinMarker pin) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int p = dp(18);
+        box.setPadding(p, dp(10), p, dp(4));
+
+        EditText et = new EditText(this);
+        et.setText(pin.text);
+        box.addView(et);
+
+        TextView btnDictate = new TextView(this);
+        btnDictate.setText("🎤 Dictar por voz");
+        btnDictate.setTextColor(getColor(R.color.accent_gold));
+        btnDictate.setPadding(0, dp(10), 0, dp(4));
+        btnDictate.setOnClickListener(v -> launchVoiceDictation(et));
+        box.addView(btnDictate);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Editar punto " + pin.number)
+                .setView(box)
+                .setPositiveButton("Guardar", (d, w) -> {
+                    pin.text = et.getText().toString().trim();
+                    if (!pin.text.isEmpty()) {
+                        syncPinTextIntoEditor(pin.number, pin.text);
+                    }
+                    saveActivePageSilent();
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void launchVoiceDictation(EditText target) {
+        activeDictationTarget = target;
+        try {
+            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-ES");
+            intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Habla para dictar tu apunte…");
+            speechLauncher.launch(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "Dictado de voz no disponible en este dispositivo", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void showExportFormatDialog() {
+        String[] formats = new String[]{"📄 PDF (.pdf) — con foto y lápiz", "📝 Word (.docx)", "📃 Texto (.txt)"};
+        new AlertDialog.Builder(this)
+                .setTitle("Exportar página · Elige formato")
+                .setItems(formats, (d, which) -> {
+                    pendingExportFormat = (which == 0) ? "pdf" : (which == 1 ? "docx" : "txt");
+                    showExportDestinationDialog();
+                })
+                .show();
+    }
+
+    private void showExportDestinationDialog() {
+        String[] actions = new String[]{"↗ Compartir (Telegram, correo, etc.)", "💾 Guardar como…"};
+        new AlertDialog.Builder(this)
+                .setTitle("Exportar como " + pendingExportFormat.toUpperCase())
+                .setItems(actions, (d, which) -> {
+                    if (which == 0) {
+                        shareExportedPage(pendingExportFormat);
+                    } else {
+                        saveAsExportedPage(pendingExportFormat);
+                    }
+                })
+                .show();
+    }
+
+    private String getMimeForFormat(String fmt) {
+        if ("docx".equals(fmt)) return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        if ("txt".equals(fmt)) return "text/plain";
+        return "application/pdf";
+    }
+
+    private void writeExportToStream(OutputStream os, String fmt) throws Exception {
+        String nbName = activeNotebook != null ? activeNotebook.name : "";
+        if ("docx".equals(fmt)) {
+            PagePdfExporter.exportPageToDocx(os, nbName, activePage);
+        } else if ("txt".equals(fmt)) {
+            PagePdfExporter.exportPageToTxt(os, nbName, activePage);
+        } else {
+            Bitmap snap = (activePage.hasPhoto() || drawingCanvas.hasInk())
+                    ? drawingCanvas.renderToBitmap(1200, 800)
+                    : null;
+            PagePdfExporter.exportPageToPdf(os, nbName, activePage, snap);
+            if (snap != null) snap.recycle();
+        }
+    }
+
+    private void saveAsExportedPage(String fmt) {
+        String safeName = (activePage.title != null ? activePage.title : "apunte")
+                .replaceAll("[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]", "_");
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType(getMimeForFormat(fmt));
+        intent.putExtra(Intent.EXTRA_TITLE, safeName + "." + fmt);
+        exportSaveAsLauncher.launch(intent);
+    }
+
+    private void shareExportedPage(String fmt) {
+        try {
+            File dir = new File(getCacheDir(), "exports");
+            if (!dir.exists()) dir.mkdirs();
+            String safeName = (activePage.title != null ? activePage.title : "apunte")
+                    .replaceAll("[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]", "_");
+            File outFile = new File(dir, safeName + "." + fmt);
+            try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                writeExportToStream(fos, fmt);
+            }
+            Uri uri = FileProvider.getUriForFile(this, BuildConfig.APPLICATION_ID + ".fileprovider", outFile);
+            String mime = getMimeForFormat(fmt);
+            Intent share = new Intent(Intent.ACTION_SEND);
+            share.setType(mime);
+            share.putExtra(Intent.EXTRA_STREAM, uri);
+            share.setClipData(ClipData.newRawUri(safeName, uri));
+            share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(share, "Compartir apunte"));
+        } catch (Exception e) {
+            Toast.makeText(this, "Error al compartir archivo", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void syncPinTextIntoEditor(int number, String explanation) {
+        String current = etPageContent.getText().toString();
+        String prefix = number + ". ";
+        String[] lines = current.split("\n", -1);
+        StringBuilder sb = new StringBuilder();
+        boolean replaced = false;
+        for (int i = 0; i < lines.length; i++) {
+            if (lines[i].trim().startsWith(prefix)) {
+                sb.append(prefix).append(explanation);
+                replaced = true;
+            } else {
+                sb.append(lines[i]);
+            }
+            if (i < lines.length - 1) sb.append("\n");
+        }
+        if (!replaced) {
+            if (!current.trim().isEmpty()) {
+                sb.append("\n");
+            }
+            sb.append(prefix).append(explanation);
+        }
+        etPageContent.setText(sb.toString());
+    }
+
+    private String extractNumberedLineFromText(int number) {
+        String current = etPageContent.getText().toString();
+        String prefix = number + ".";
+        for (String line : current.split("\n")) {
+            if (line.trim().startsWith(prefix)) {
+                return line.trim();
+            }
+        }
+        return "";
+    }
+
+    private void clearTextHighlightSpans() {
+        Editable ed = etPageContent.getText();
+        if (ed == null) return;
+        for (BackgroundColorSpan s : ed.getSpans(0, ed.length(), BackgroundColorSpan.class)) {
+            ed.removeSpan(s);
+        }
+        for (ForegroundColorSpan s : ed.getSpans(0, ed.length(), ForegroundColorSpan.class)) {
+            ed.removeSpan(s);
+        }
+        for (StyleSpan s : ed.getSpans(0, ed.length(), StyleSpan.class)) {
+            ed.removeSpan(s);
+        }
+    }
+
+    private void jumpToNumberInText(int number) {
+        setEditorMode(false);
+        clearTextHighlightSpans();
+        Editable ed = etPageContent.getText();
+        String text = ed != null ? ed.toString() : "";
+        String prefix = number + ".";
+        int idx = text.indexOf(prefix);
+        etPageContent.requestFocus();
+        if (idx >= 0 && ed != null) {
+            int lineEnd = text.indexOf('\n', idx);
+            if (lineEnd < 0) lineEnd = text.length();
+            // Resaltado luminoso dorado directamente sobre la línea exacta del punto
+            ed.setSpan(new BackgroundColorSpan(Color.parseColor("#55FACC15")), idx, lineEnd, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ed.setSpan(new ForegroundColorSpan(Color.parseColor("#FEF08A")), idx, lineEnd, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ed.setSpan(new StyleSpan(Typeface.BOLD), idx, lineEnd, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            etPageContent.setSelection(lineEnd);
+        } else {
+            etPageContent.setSelection(text.length());
+        }
+        tvPinFocusBanner.setText("✨ Punto " + number + " enfocado");
+        tvPinFocusBanner.setVisibility(View.VISIBLE);
+    }
+
+    private void checkForUpdates(boolean silent) {
+        UpdateChecker.check(new UpdateChecker.Callback() {
+            @Override
+            public void onUpdateAvailable(UpdateChecker.UpdateInfo info) {
+                if (isFinishing()) return;
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("Nueva versión disponible · v" + info.versionName)
+                        .setMessage((info.notes != null && !info.notes.isEmpty() ? info.notes + "\n\n" : "")
+                                + "¿Quieres descargar la nueva APK desde GitHub?")
+                        .setPositiveButton("Descargar APK", (d, w) -> {
+                            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(info.apkUrl));
+                            startActivity(i);
+                        })
+                        .setNegativeButton("Más tarde", null)
+                        .show();
+            }
+
+            @Override
+            public void onUpToDate() {
+                if (!silent) {
+                    Toast.makeText(MainActivity.this, "Ya tienes la última versión (v" + CURRENT_APP_VERSION + ")", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onError() {
+                if (!silent) {
+                    Toast.makeText(MainActivity.this, "Sin conexión o repositorio aún no publicado", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+
+    private void confirmDeleteActivePage() {
+        if (activePage == null) return;
+        new AlertDialog.Builder(this)
+                .setTitle("Borrar página")
+                .setMessage("¿Seguro que quieres eliminar esta página?")
+                .setPositiveButton("Borrar", (d, w) -> {
+                    store.deleteNote(activePage.id);
+                    activePage = null;
+                    showPagesScreen();
+                    Toast.makeText(this, "Página eliminada", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void showPhotoSourceDialog() {
+        String[] options = new String[]{"📷 Hacer foto con la cámara", "🖼 Elegir foto de la galería"};
+        new AlertDialog.Builder(this)
+                .setTitle("Añadir foto de fondo")
+                .setItems(options, (d, which) -> {
+                    if (which == 0) {
+                        launchCameraForPage();
+                    } else {
+                        pickGalleryLauncher.launch("image/*");
+                    }
+                })
+                .show();
+    }
+
+    private void launchCameraForPage() {
+        try {
+            File dir = getPageImagesDir();
+            String fileName = "page_" + UUID.randomUUID().toString().substring(0, 8) + ".jpg";
+            File file = new File(dir, fileName);
+            Uri uri = FileProvider.getUriForFile(this, BuildConfig.APPLICATION_ID + ".fileprovider", file);
+            pendingCameraFileName = fileName;
+            takePictureLauncher.launch(uri);
+        } catch (Exception e) {
+            Toast.makeText(this, "No se pudo abrir la cámara", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private File getPageImagesDir() {
+        File dir = new File(getFilesDir(), "page_images");
+        if (!dir.exists()) dir.mkdirs();
+        return dir;
+    }
+
+    private String copyImageFromUriToInternal(Uri uri) {
+        try {
+            File dir = getPageImagesDir();
+            String fileName = "page_" + UUID.randomUUID().toString().substring(0, 8) + ".jpg";
+            File outFile = new File(dir, fileName);
+            try (InputStream is = getContentResolver().openInputStream(uri);
+                 FileOutputStream fos = new FileOutputStream(outFile)) {
+                if (is == null) return null;
+                byte[] buf = new byte[8192];
+                int len;
+                while ((len = is.read(buf)) > 0) {
+                    fos.write(buf, 0, len);
+                }
+            }
+            return fileName;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void loadPhotoIntoCanvas(String fileName) {
+        File f = new File(getPageImagesDir(), fileName);
+        if (!f.exists()) {
+            drawingCanvas.setBackgroundPhoto(null);
+            btnPageRemovePhoto.setVisibility(View.GONE);
+            return;
+        }
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(f.getAbsolutePath(), bounds);
+
+        int maxDim = 2048;
+        int sample = 1;
+        while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) {
+            sample *= 2;
+        }
+        BitmapFactory.Options opts = new BitmapFactory.Options();
+        opts.inSampleSize = sample;
+        Bitmap bmp = BitmapFactory.decodeFile(f.getAbsolutePath(), opts);
+        drawingCanvas.setBackgroundPhoto(bmp);
+        btnPageRemovePhoto.setVisibility(bmp != null ? View.VISIBLE : View.GONE);
+    }
+
+    private void showAddNotebookDialog() {
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(dp(20), dp(12), dp(20), dp(4));
+
+        EditText etName = new EditText(this);
+        etName.setHint("Nombre de la libreta (ej. Redes, DGT, Impresoras…)");
+        layout.addView(etName);
+
+        EditText etSub = new EditText(this);
+        etSub.setHint("Descripción corta (opcional)");
+        layout.addView(etSub);
+
+        final int[] chosenColorIdx = {1};
+        TextView tvColor = new TextView(this);
+        tvColor.setText("Color: " + AREA_COLOR_NAMES[chosenColorIdx[0]] + " (toca para cambiar)");
+        tvColor.setPadding(0, dp(12), 0, dp(4));
+        tvColor.setTextColor(Color.parseColor(AREA_COLOR_HEXES[chosenColorIdx[0]]));
+        tvColor.setOnClickListener(v -> {
+            chosenColorIdx[0] = (chosenColorIdx[0] + 1) % AREA_COLOR_HEXES.length;
+            tvColor.setText("Color: " + AREA_COLOR_NAMES[chosenColorIdx[0]] + " (toca para cambiar)");
+            tvColor.setTextColor(Color.parseColor(AREA_COLOR_HEXES[chosenColorIdx[0]]));
+        });
+        layout.addView(tvColor);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Nueva libreta")
+                .setView(layout)
+                .setPositiveButton("Crear", (d, w) -> {
+                    String name = etName.getText().toString().trim();
+                    if (name.isEmpty()) return;
+                    String sub = etSub.getText().toString().trim();
+                    AreaModel newArea = new AreaModel(null, name,
+                            sub.isEmpty() ? "Libreta de apuntes" : sub,
+                            AREA_COLOR_HEXES[chosenColorIdx[0]],
+                            Collections.emptyList());
+                    store.addArea(newArea);
+                    notebookAdapter.submitList(store.getAreas());
+                    Toast.makeText(this, "Libreta «" + name + "» creada", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void showOptionsMenu(View anchor) {
+        PopupMenu popup = new PopupMenu(this, anchor);
+        popup.getMenu().add(0, 1, 0, "Copia completa local (.zip con fotos)");
+        popup.getMenu().add(0, 2, 1, "Restaurar copia local (.zip / .json)");
+        popup.getMenu().add(0, 3, 2, prefs.isFlagSecureEnabled()
+                ? "Anti-capturas (FLAG_SECURE): ACTIVADO"
+                : "Anti-capturas (FLAG_SECURE): DESACTIVADO");
+        popup.getMenu().add(0, 4, 3, "Novedades (v" + CURRENT_APP_VERSION + ")");
+        popup.getMenu().add(0, 5, 4, "Buscar actualizaciones");
+        popup.setOnMenuItemClickListener(item -> {
+            switch (item.getItemId()) {
+                case 1:
+                    Intent exp = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    exp.addCategory(Intent.CATEGORY_OPENABLE);
+                    exp.setType("application/zip");
+                    exp.putExtra(Intent.EXTRA_TITLE, "CuadernoPolicial_Backup.zip");
+                    exportBackupLauncher.launch(exp);
+                    return true;
+                case 2:
+                    Intent imp = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    imp.addCategory(Intent.CATEGORY_OPENABLE);
+                    imp.setType("*/*");
+                    importBackupLauncher.launch(imp);
+                    return true;
+                case 3:
+                    boolean next = !prefs.isFlagSecureEnabled();
+                    prefs.setFlagSecureEnabled(next);
+                    applyScreenshotProtection();
+                    Toast.makeText(this, next ? "Anti-capturas activado" : "Anti-capturas desactivado", Toast.LENGTH_SHORT).show();
+                    return true;
+                case 4:
+                    showChangelogDialog();
+                    return true;
+                case 5:
+                    Toast.makeText(this, "Comprobando actualizaciones…", Toast.LENGTH_SHORT).show();
+                    checkForUpdates(false);
+                    return true;
+                default:
+                    return false;
+            }
+        });
+        popup.show();
+    }
+
+    private void showChangelogDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle("Cuaderno Policial · v" + CURRENT_APP_VERSION)
+                .setMessage("• Nuevo icono luminoso de Cuaderno Policial.\n"
+                        + "• Barra de herramientas ajustada para que entren todos los botones en horizontal en tablet.\n"
+                        + "• Copia de seguridad local completa (.zip) con apuntes, trazos, pines y TODAS tus fotos.\n"
+                        + "• Actualizaciones automáticas desde GitHub (solo código y APK, cero datos personales).")
+                .setPositiveButton("Entendido", null)
+                .show();
+    }
+
+    private String readTextFromUri(Uri uri) {
+        try (InputStream is = getContentResolver().openInputStream(uri);
+             BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = br.readLine()) != null) {
+                sb.append(line).append('\n');
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+}

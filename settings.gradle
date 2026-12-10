@@ -1,0 +1,2 @@
+rootProject.name = "CuadernoPolicial"
+include ':app'

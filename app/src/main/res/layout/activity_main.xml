@@ -1,0 +1,467 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_night">
+
+    <!-- Fondo Aurora Líquida (pausado automáticamente en editor y onPause) -->
+    <com.zeustata.cuadernopolicial.ui.AmbientAuroraView
+        android:id="@+id/ambient_aurora"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- ========================================================= -->
+    <!-- PANTALLA 1: ESTANTERÍA DE LIBRETAS (CERO LÍO)             -->
+    <!-- ========================================================= -->
+    <LinearLayout
+        android:id="@+id/screen_shelf"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_shelf_brand"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textColor="@color/text_primary"
+                    android:textSize="27sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Elige una libreta o crea una nueva · 100 % Offline"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btn_version_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_pill_glass"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="v0.2.0"
+                android:textColor="@color/accent_sky"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_menu_options"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_pill_glass"
+                android:gravity="center"
+                android:text="⋮"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_notebooks"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="16dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="12dp" />
+
+        <TextView
+            android:id="@+id/btn_new_notebook"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_accent_button"
+            android:gravity="center"
+            android:text="+ Nueva libreta"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- ========================================================= -->
+    <!-- PANTALLA 2: PÁGINAS DE LA LIBRETA                         -->
+    <!-- ========================================================= -->
+    <LinearLayout
+        android:id="@+id/screen_pages"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="18dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btn_back_to_shelf"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/bg_pill_glass"
+                android:gravity="center"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="← Libretas"
+                android:textColor="@color/text_primary"
+                android:textSize="13.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_active_notebook_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="EuroCop Police"
+                android:textColor="@color/text_primary"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_new_page"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_accent_button"
+                android:gravity="center"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:text="+ Nueva página"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/et_search_pages"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_input_glass"
+            android:hint="Buscar páginas en esta libreta…"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_muted"
+            android:textSize="14sp" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="14dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_pages"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="12dp" />
+
+            <TextView
+                android:id="@+id/tv_empty_pages"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:padding="24dp"
+                android:text="Esta libreta aún no tiene páginas.\nPulsa «+ Nueva página» para empezar."
+                android:textColor="@color/text_secondary"
+                android:textSize="15sp"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- ========================================================= -->
+    <!-- PANTALLA 3: LA PÁGINA (LÁPIZ + FOTO + TEXTO)              -->
+    <!-- ========================================================= -->
+    <LinearLayout
+        android:id="@+id/screen_editor"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:visibility="gone">
+
+        <!-- Barra superior ultra clara -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btn_back_to_pages"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_pill_glass"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="← Páginas"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/et_page_title"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_input_glass"
+                android:hint="Título de la página…"
+                android:inputType="textCapSentences"
+                android:maxLines="1"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_muted"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_mode_pen"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_pill_selected"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="✏️ Lápiz"
+                android:textColor="@color/accent_sky"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_mode_text"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_pill_glass"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="⌨️ Texto"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_page_dictate"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_pill_glass"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="🎤"
+                android:textColor="@color/accent_gold"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/btn_page_photo"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_pill_glass"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="📷 Foto"
+                android:textColor="@color/accent_emerald"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_page_save"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_accent_button"
+                android:gravity="center"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="Guardar"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Barra de herramientas del lápiz (visible en modo Lápiz) -->
+        <HorizontalScrollView
+            android:id="@+id/toolbar_pen"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btn_pen_pin"
+                    style="@style/QuickToolButton"
+                    android:text="① Pin"
+                    android:textColor="@color/accent_gold"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btn_pen_blue"
+                    style="@style/QuickToolButton"
+                    android:text="◯ Rodear"
+                    android:textColor="#38BDF8" />
+
+                <TextView
+                    android:id="@+id/btn_pen_white"
+                    style="@style/QuickToolButton"
+                    android:text="✎ Libre"
+                    android:textColor="#F8FAFC" />
+
+                <TextView
+                    android:id="@+id/btn_pen_red"
+                    style="@style/QuickToolButton"
+                    android:text="▭ Recuadro"
+                    android:textColor="#FB7185" />
+
+                <TextView
+                    android:id="@+id/btn_pen_highlight"
+                    style="@style/QuickToolButton"
+                    android:text="🖍 Subrayar"
+                    android:textColor="#FACC15" />
+
+                <TextView
+                    android:id="@+id/btn_pen_eraser"
+                    style="@style/QuickToolButton"
+                    android:text="⌫ Goma" />
+
+                <TextView
+                    android:id="@+id/btn_pen_undo"
+                    style="@style/QuickToolButton"
+                    android:text="↩ Deshacer" />
+
+                <TextView
+                    android:id="@+id/btn_pen_paper"
+                    style="@style/QuickToolButton"
+                    android:text="⊞ Cuadrícula" />
+
+                <TextView
+                    android:id="@+id/btn_pen_stylus_only"
+                    style="@style/QuickToolButton"
+                    android:text="✋ Palma" />
+
+                <TextView
+                    android:id="@+id/btn_pen_reset_zoom"
+                    style="@style/QuickToolButton"
+                    android:text="100 %" />
+
+                <TextView
+                    android:id="@+id/btn_page_export"
+                    style="@style/QuickToolButton"
+                    android:text="↗ Exportar"
+                    android:textColor="@color/accent_emerald" />
+
+                <TextView
+                    android:id="@+id/btn_page_remove_photo"
+                    style="@style/QuickToolButton"
+                    android:text="✕ Foto"
+                    android:textColor="@color/accent_rose"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/btn_page_delete"
+                    style="@style/QuickToolButton"
+                    android:text="🗑 Borrar"
+                    android:textColor="@color/accent_rose" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- Área principal de la página -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_glass_panel"
+            android:padding="4dp">
+
+            <com.zeustata.cuadernopolicial.ui.DrawingCanvasView
+                android:id="@+id/drawing_canvas"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <LinearLayout
+                android:id="@+id/container_text_editor"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tv_pin_focus_banner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/bg_pill_selected"
+                    android:paddingStart="12dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="6dp"
+                    android:text="✨ Punto 1 enfocado"
+                    android:textColor="@color/accent_gold"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <EditText
+                    android:id="@+id/et_page_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_input_glass"
+                    android:gravity="top|start"
+                    android:hint="Escribe aquí tus apuntes con teclado…"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:lineSpacingMultiplier="1.3"
+                    android:padding="16dp"
+                    android:scrollbars="vertical"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_muted"
+                    android:textSize="16sp" />
+            </LinearLayout>
+        </FrameLayout>
+
+    </LinearLayout>
+
+</FrameLayout>

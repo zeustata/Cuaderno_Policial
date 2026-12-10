@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Cuaderno elegante -->
+    <path
+        android:fillColor="#111D35"
+        android:strokeColor="#FACC15"
+        android:strokeWidth="2.5"
+        android:pathData="M34,26 L72,26 C75.3,26 78,28.7 78,32 L78,76 C78,79.3 75.3,82 72,82 L34,82 C31.8,82 30,80.2 30,78 L30,30 C30,27.8 31.8,26 34,26 Z" />
+    <!-- Lomo izquierdo azul cielo -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M30,30 C30,27.8 31.8,26 34,26 L40,26 L40,82 L34,82 C31.8,82 30,80.2 30,78 Z" />
+    <!-- Líneas de apuntes -->
+    <path
+        android:strokeColor="#E2E8F0"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M47,41 L70,41 M47,50 L68,50 M47,59 L64,59" />
+    <!-- Insignia check esmeralda -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M65,71 m-8,0 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M61.5,71 L64,73.5 L69,68.5" />
+</vector>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cuaderno Policial</string>
+    <string name="app_subtitle">Despacho IT · 100 % Offline</string>
+    <string name="search_hint">Buscar apuntes, rutas, errores…</string>
+    <string name="new_note">Nuevo apunte</string>
+    <string name="new_area">+ Área</string>
+    <string name="save_note">Guardar</string>
+    <string name="delete_note">Borrar</string>
+    <string name="export_txt">Exportar TXT</string>
+    <string name="empty_notes">No hay apuntes en este filtro.\nPulsa «+ Nuevo apunte» para empezar.</string>
+    <string name="select_or_create_note">Selecciona un apunte de la izquierda o crea uno nuevo.</string>
+</resources>

@@ -1,0 +1,64 @@
+# RECUERDOS.md — Cuaderno Policial (zeustata)
+
+## Hito v0.8.0 (build 9 · 2026-12-10) — Nuevo Icono Luminoso + Barra Encajada 100 % + Backup Local `.zip` con Fotos + Publicación GitHub
+- **Barra de herramientas en horizontal (`themes.xml`, `activity_main.xml`):** compactado padding (`9dp`), margen (`4dp`), fuente (`11.5sp`) y etiquetas (`Palma`, `100 %`, `✕ Foto`, `🗑 Borrar`) para que todos los botones casen enteros en una fila en la Honor MagicPad sin recorte.
+- **Nuevo icono luminoso (`ic_launcher_cuaderno.png` + `mipmap-anydpi-v26/ic_launcher.xml`):** estética pareja con *Identificación* y *CalendarioDeTurno* (cuaderno táctico azul real con filete dorado, damero policial y lápiz estilizado sobre degradado azul cielo).
+- **Copia de seguridad local completa `.zip` (`NotebookStore.java`, `MainActivity.java`):** `exportFullBackupZip()` / `importFullBackupZip()` empaquetan `cuaderno_policial_v1.json` + todas las fotos de `page_images/` en un único `CuadernoPolicial_Backup.zip` local (retrocompatible con `.json`).
+- **Repositorio GitHub (`zeustata/Cuaderno_Policial`):** subido exclusivamente código fuente limpio, `version.json` y `CuadernoPolicial_latest.apk` (cero datos personales) para activar el salto de actualización directo en la Honor MagicPad.
+
+## Hito v0.7.1 (build 8 · 2026-12-10) — Resaltado Luminoso Directo en Línea + Comprobador de Actualizaciones GitHub
+- **Fix «Ir al texto» (`MainActivity.java`):** sustituido el borde temporal que cambiaba de amarillo a azul por un resaltado luminoso dorado (`BackgroundColorSpan #55FACC15` + `ForegroundColorSpan #FEF08A` + negrita) aplicado directamente sobre la línea exacta `1. ...` del pin, limpiado al volver al Lápiz.
+- **Auto-aviso de actualizaciones (`data/UpdateChecker.java`, `version.json`, `AndroidManifest.xml`, `.gitignore`):** habilitado permiso `INTERNET` estrictamente para leer `version.json` por HTTPS desde `zeustata/Cuaderno_Policial` (tus apuntes y fotos siguen 100 % locales en la tablet). Comprobación silenciosa al arrancar + opción manual `⋮ > Buscar actualizaciones`.
+
+## Hito v0.7.0 (build 7 · 2026-12-10) — Upgrade Visual Liquid Glass + Respiración Luminosa de Pines + Halo de Enfoque en Texto
+- **Aurora Líquida y Cristal (`ui/AmbientAuroraView.java`, `bg_glass_card.xml`, `MainActivity.java`):** añadida aurora ambiental de 3 halos animados detrás de la Estantería de Libretas y la Lista de Páginas (pausada automáticamente en `onPause()` y al entrar al editor), título `Cuaderno Policial` con degradado azul cielo → blanco cristal → dorado, y tarjetas con gradiente cristal.
+- **Pines `① ② ③` con respiración luminosa (`DrawingCanvasView.java`):** doble halo concéntrico azul/dorado animado con pulsación suave (solo activo cuando hay pines visibles y pausado al salir).
+- **Halo luminoso al saltar «Ir al texto» (`bg_input_focus_glow.xml`, `MainActivity.java`):** al pulsar *«Ir al texto»* desde un pin, además de resaltar la línea exacta `1.`, muestra la franja **`✨ Punto N enfocado`** y enciende un borde luminoso dorado temporal en el editor.
+
+## Hito v0.6.0 (build 6 · 2026-12-10) — Fix Dedo en Palma OFF + Herramientas Geométricas (`◯ Rodear`, `✎ Libre`, `▭ Recuadro` / `△ Triángulo`)
+- **Fix pintura con el dedo en Honor MagicPad (`DrawingCanvasView.java`):** eliminado el filtro `event.getSize() > 0.35f` que bloqueaba dedos normales en el driver táctil de la Honor MagicPad cuando `Palma` estaba en `OFF`. Ahora `Palma: OFF` permite pintar con dedo y lápiz, y `Palma: ON (Solo lápiz)` filtra estrictamente por `TOOL_TYPE_STYLUS`.
+- **Herramientas geométricas con cometido claro (`DrawingCanvasView.java`, `MainActivity.java`, `activity_main.xml`):**
+  - **Azul (`◯ Rodear`):** dibuja un círculo u óvalo perfecto en tiempo real al arrastrar.
+  - **Blanco (`✎ Libre`):** trazo libre a mano alzada.
+  - **Rojo (`▭ Recuadro` ↔ `△ Triángulo`):** dibuja un rectángulo perfecto o un triángulo perfecto alternando al tocar el botón rojo.
+  - Persistido `shapeType` (`"s"`) en JSON, goma compatible con formas geométricas y resaltado visual de la herramienta activa.
+
+## Hito v0.5.0 (build 5 · 2026-12-10) — Fix Zoom 2 Dedos Directo + Subrayador Recto + Exportar (PDF/DOCX/TXT) + Dictado por Voz
+- **Fix Zoom con 2 dedos (`DrawingCanvasView.java`):** sustituido `ScaleGestureDetector` por cálculo geométrico directo de distancia (`Math.hypot`) y foco entre ambos dedos (1x hasta 5x + paneo simultáneo sin lag ni bloqueos).
+- **Subrayador en línea recta (`DrawingCanvasView.java`):** en modo subrayador amarillo, cada trazo se ajusta automáticamente a una línea recta (horizontal exacta si la inclinación es pequeña).
+- **Exportación unificada (`PagePdfExporter.java`, `MainActivity.java`, `file_paths.xml`):** sustituido el botón `PDF` por **`↗ Exportar`** con selector de formato (**PDF**, **Word `.docx`**, **Texto `.txt`**) y destino (**Compartir** vía `FileProvider` en `cacheDir/exports/` o **Guardar como…** vía SAF, cero permisos de almacenamiento).
+- **Dictado por voz (`MainActivity.java`):** añadido `RecognizerIntent.ACTION_RECOGNIZE_SPEECH` (`es-ES`, sin permisos extra) tanto en el diálogo de crear/editar pines **`① Pin`** como en el botón **`🎤`** de la barra superior para dictar texto.
+
+## Hito v0.4.0 (build 4 · 2026-12-10) — Zoom 2 Dedos (Pinch-to-Zoom) + Exportación Completa a PDF A4
+- **Zoom y desplazamiento sobre fotos/hojas (`DrawingCanvasView.java`):** `ScaleGestureDetector` (1x hasta 4,5x) + paneo fluido con 2 dedos + transformación inversa de coordenadas (`screenToCanvasX/Y`) para dibujar con el Magic-Pencil y colocar/pulsar pines `① ② ③` con precisión milimétrica a cualquier nivel de zoom + botón **`🔍 100 %`** para restaurar el encuadre.
+- **Exportación a PDF A4 (`PagePdfExporter.java`, `MainActivity.java`, `activity_main.xml`):** botón **`📄 PDF`** que genera un documento A4 nativo (`PdfDocument`, cero permisos de almacenamiento, 100 % offline) combinando cabecera, snapshot en alta resolución de la foto + trazos del lápiz + pines `① ② ③`, y debajo todas las explicaciones de texto con paginación automática.
+
+## Hito v0.3.0 (build 3 · 2026-12-10) — Simbiosis Foto + Lápiz + Texto (Pines Interactivos ① ② ③) y Mapa Rápido Limpio
+- **Mapa rápido de EuroCop (`NotebookStore.java`):** limpiado el encabezado a **`Resumen de bloques principales:`** (omitiendo *"para orientarte en el despacho"*), con migración automática en `migrateLegacyStarterNote()` para notas ya existentes.
+- **Pines numerados interactivos (`DrawingCanvasView.java`, `NoteModel.java`, `MainActivity.java`, `activity_main.xml`):**
+  - Botón **`① Pin`** en la barra del lápiz: al tocar sobre cualquier punto de la foto/hoja coloca una insignia circular numerada (`①`, `②`, `③`…) con coordenadas normalizadas (`pinsJson`) y sincroniza automáticamente la línea `1. <explicación>` en la pestaña **Texto**.
+  - Al tocar cualquier `①` en la foto (desde cualquier herramienta) se muestra su explicación al instante con botón **«Ir al texto»** (cambia a `⌨️ Texto` y resalta directamente la línea `1.`), **«Editar»** y **«Quitar pin»**.
+
+## Hito v0.2.0 (build 2 · 2026-12-10) — Rediseño Intuitivo en 3 Pantallas + Lápiz (Honor Magic-Pencil) + Foto Anotada
+- **Motivo del cambio (Feedback Lendo):** `v0.1.0` concentraba demasiados paneles y filtros en una sola vista y no aprovechaba el **Honor Magic-Pencil** de su Honor MagicPad ni permitía hacer fotos de pantallas/lugares para rodear y apuntar encima.
+- **Flujo ultra sencillo en 3 pantallas (`activity_main.xml`, `MainActivity.java`, `NotebookAdapter.java`):**
+  1. **Estantería de Libretas (`screen_shelf`):** tarjetas grandes y limpias estilo libreta (3 columnas en tablet, 2 en móvil) con *EuroCop Police* + botón **`+ Nueva libreta`**.
+  2. **Páginas de la Libreta (`screen_pages`):** buscador rápido, lista clara con badges (`📷 Foto`, `✏️ Lápiz`, `⌨️ Texto`) y botón **`+ Nueva página`**.
+  3. **La Página (`screen_editor`):** alternancia en 1 toque entre **`✏️ Lápiz`** y **`⌨️ Texto`**, con autoguardado al volver atrás.
+- **Lienzo para Honor Magic-Pencil (`ui/DrawingCanvasView.java`):**
+  - Trazos suaves Bézier (`quadTo`), 3 colores de boli (Azul, Blanco, Rojo), **Subrayador amarillo** semitransparente, **Goma** por trazo (no borra la foto), **Deshacer (`↩`)**, fondos **Cuadrícula / Rayado / Liso** y botón **`✋ Palma: ON (Solo lápiz)`** (`TOOL_TYPE_STYLUS`) para apoyar la mano cómodamente.
+  - Trazos guardados en JSON normalizado (`0..1`) en `NoteModel.strokesJson`.
+- **Foto de fondo para rodear y anotar (`FileProvider` + `file_paths.xml`):**
+  - Botón **`📷 Foto`** con cámara directa (`TakePicture`) o galería (`GetContent`), guardado en privado en `filesDir/page_images/` sin permisos de almacenamiento y manteniendo `INTERNET` eliminado (`tools:node="remove"`).
+
+## Hito v0.1.0 (build 1 · 2026-12-10) — Base Modular Tablet + EuroCop Police (100 % Offline)
+- **Carpeta:** `C:\Users\NUC\Downloads\IA\Cuaderno_Policial` (aislada del resto de proyectos).
+- **Arquitectura:** Android nativo Java (`compileSdk 36`, `minSdk 24`, `targetSdk 36`, `com.zeustata.cuadernopolicial`).
+- **Privacidad 100 % Offline:** `AndroidManifest.xml` elimina explícitamente `INTERNET`, `ACCESS_NETWORK_STATE`, `WRITE_EXTERNAL_STORAGE` y `READ_EXTERNAL_STORAGE` mediante `tools:node="remove"`, con `allowBackup="false"` y `FLAG_SECURE` configurable en el menú `⋮`.
+- **Interfaz Liquid Glass adaptativa para Tablet (`layout-sw600dp/activity_main.xml` + `layout/activity_main.xml`):**
+  - En tablet (`>= 600dp`): vista en **2 paneles simultáneos** (izquierda: áreas, buscador instantáneo, submódulos y lista de apuntes; derecha: editor amplio con barra rápida `+ Paso`, `+ [ ] Tarea`, `+ Ruta ▸`, `+ ⚠ Aviso`, `+ Separador`).
+  - En móvil (`< 600dp`): vista en 1 panel con conmutación limpia y botón `← Volver`.
+- **Modularidad extensible:**
+  - Precargado el área **EuroCop Police** con sus 7 submódulos (*Administración y Permisos*, *Tráfico y Euro-OTD*, *SIGEM-092*, *Atestados y Judicial*, *Turnos e Inventario*, *EuroCop Mobile*, *Incidencias y Trucos*) y un apunte inicial fijado con el mapa rápido.
+  - Botones **`+ Área`** y **`+ Módulo`** para ir añadiendo cualquier materia nueva del despacho informático con su color propio sin tocar código.
+- **Copia de seguridad y exportación:** Almacenamiento atómico local (`cuaderno_policial_v1.json`), respaldo/restauración `.json` y exportación de apuntes a `.txt` mediante SAF (`ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT`) sin permisos de almacenamiento.
