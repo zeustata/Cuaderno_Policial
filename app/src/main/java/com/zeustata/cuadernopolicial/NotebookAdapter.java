@@ -58,7 +58,14 @@ public class NotebookAdapter extends RecyclerView.Adapter<NotebookAdapter.VH> {
         int count = store.countNotesForArea(area.id);
         h.count.setText(count == 1 ? "1 página" : count + " páginas");
         h.count.setTextColor(color);
-        h.itemView.setOnClickListener(v -> listener.onNotebookClicked(area));
+        h.itemView.setOnClickListener(v -> {
+            v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+            v.animate().scaleX(0.96f).scaleY(0.96f).setDuration(70)
+                    .withEndAction(() -> {
+                        v.animate().scaleX(1f).scaleY(1f).setDuration(90).start();
+                        listener.onNotebookClicked(area);
+                    }).start();
+        });
     }
 
     @Override

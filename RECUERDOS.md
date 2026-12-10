@@ -1,5 +1,10 @@
 # RECUERDOS.md — Cuaderno Policial (zeustata)
 
+## Hito v0.9.0 (build 10 · 2026-12-10) — Identidad Viva Policía Local de Gijón (Sillitoe + Insignia + Aurora Luminosa)
+- **Paleta Policía Local de Gijón (`colors.xml`, `bg_glass_card.xml`, `AmbientAuroraView.java`):** azul marino policial profundo (`#071226`), azul cielo patrulla (`#00B4F0`/`#38BDF8`), carmesí Gijón (`#E11D48`) y dorado insignia (`#FACC15`), con 4 halos de aurora más luminosos y tarjetas cristal con profundidad.
+- **Cabecera con identidad (`activity_main.xml`, `bg_badge_circle.xml`, `bg_sillitoe_bar.xml`):** insignia circular del icono con borde dorado junto al título degradado `Cuaderno Policial`, subtítulo *Policía Local de Gijón · Despacho IT* y franja fina de damero policial Sillitoe (`4dp`).
+- **Respuesta táctil viva (`NotebookAdapter.java`):** micro-rebote (`scale 0.96 -> 1.0`) y háptica nativa al abrir cada libreta.
+
 ## Hito v0.8.0 (build 9 · 2026-12-10) — Nuevo Icono Luminoso + Barra Encajada 100 % + Backup Local `.zip` con Fotos + Publicación GitHub
 - **Barra de herramientas en horizontal (`themes.xml`, `activity_main.xml`):** compactado padding (`9dp`), margen (`4dp`), fuente (`11.5sp`) y etiquetas (`Palma`, `100 %`, `✕ Foto`, `🗑 Borrar`) para que todos los botones casen enteros en una fila en la Honor MagicPad sin recorte.
 - **Nuevo icono luminoso (`ic_launcher_cuaderno.png` + `mipmap-anydpi-v26/ic_launcher.xml`):** estética pareja con *Identificación* y *CalendarioDeTurno* (cuaderno táctico azul real con filete dorado, damero policial y lápiz estilizado sobre degradado azul cielo).

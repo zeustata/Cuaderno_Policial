@@ -1,5 +1,9 @@
 # CHANGELOG — Cuaderno Policial
 
+## v0.9.0 (2026-12-10)
+- **Identidad viva Policía Local de Gijón:** Paleta azul marino/cielo/carmesí/dorado, insignia en cabecera, franja Sillitoe y Aurora Líquida más luminosa.
+- **Tarjetas vivas:** Acabado cristal con mayor profundidad y micro-rebote táctil al abrir cada libreta.
+
 ## v0.8.0 (2026-12-10)
 - **Nuevo icono luminoso:** Cuaderno táctico azul real con filete dorado, damero policial y lápiz estilizado.
 - **Barra de herramientas 100 % encajada:** Todos los botones entran completos en horizontal en tablet sin recortes.

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="4dp"
+    android:viewportWidth="160"
+    android:viewportHeight="4">
+    <!-- Damero policial Sillitoe (azul cielo patrulla / blanco / carmesí Gijón) -->
+    <path android:fillColor="#00B4F0" android:pathData="M0,0 h8 v2 h-8 z M16,0 h8 v2 h-8 z M32,0 h8 v2 h-8 z M48,0 h8 v2 h-8 z M64,0 h8 v2 h-8 z M80,0 h8 v2 h-8 z M96,0 h8 v2 h-8 z M112,0 h8 v2 h-8 z M128,0 h8 v2 h-8 z M144,0 h8 v2 h-8 z" />
+    <path android:fillColor="#F8FAFC" android:pathData="M8,0 h8 v2 h-8 z M24,0 h8 v2 h-8 z M40,0 h8 v2 h-8 z M56,0 h8 v2 h-8 z M72,0 h8 v2 h-8 z M88,0 h8 v2 h-8 z M104,0 h8 v2 h-8 z M120,0 h8 v2 h-8 z M136,0 h8 v2 h-8 z M152,0 h8 v2 h-8 z" />
+    <path android:fillColor="#F8FAFC" android:pathData="M0,2 h8 v2 h-8 z M16,2 h8 v2 h-8 z M32,2 h8 v2 h-8 z M48,2 h8 v2 h-8 z M64,2 h8 v2 h-8 z M80,2 h8 v2 h-8 z M96,2 h8 v2 h-8 z M112,2 h8 v2 h-8 z M128,2 h8 v2 h-8 z M144,2 h8 v2 h-8 z" />
+    <path android:fillColor="#00B4F0" android:pathData="M8,2 h8 v2 h-8 z M24,2 h8 v2 h-8 z M40,2 h8 v2 h-8 z M56,2 h8 v2 h-8 z M72,2 h8 v2 h-8 z M88,2 h8 v2 h-8 z M104,2 h8 v2 h-8 z M120,2 h8 v2 h-8 z M136,2 h8 v2 h-8 z M152,2 h8 v2 h-8 z" />
+</vector>

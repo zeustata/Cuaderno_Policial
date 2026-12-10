@@ -1105,10 +1105,9 @@ public class MainActivity extends AppCompatActivity {
     private void showChangelogDialog() {
         new AlertDialog.Builder(this)
                 .setTitle("Cuaderno Policial · v" + CURRENT_APP_VERSION)
-                .setMessage("• Nuevo icono luminoso de Cuaderno Policial.\n"
-                        + "• Barra de herramientas ajustada para que entren todos los botones en horizontal en tablet.\n"
-                        + "• Copia de seguridad local completa (.zip) con apuntes, trazos, pines y TODAS tus fotos.\n"
-                        + "• Actualizaciones automáticas desde GitHub (solo código y APK, cero datos personales).")
+                .setMessage("• Identidad viva Policía Local de Gijón: paleta azul marino/cielo/carmesí/dorado, insignia en cabecera y franja Sillitoe.\n"
+                        + "• Aurora Líquida más luminosa y tarjetas cristal con respuesta táctil.\n"
+                        + "• Todo listo para tus apuntes rápidos del despacho IT.")
                 .setPositiveButton("Entendido", null)
                 .show();
     }
