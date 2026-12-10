@@ -1,5 +1,11 @@
 # RECUERDOS.md — Cuaderno Policial (zeustata)
 
+## Hito v1.0.0 (build 11 · 2026-12-10) — Lanzamiento Oficial v1.0.0 (Buscador Global + Multi-Foto + Checklist Interactivo)
+- **Buscador global desde la Portada (`activity_main.xml`, `MainActivity.java`):** caja `🔍 Buscar en todas las libretas…` en la Estantería que busca al vuelo en todas las libretas y abre cualquier apunte en 1 toque.
+- **Varias fotos dentro de la misma página (`NoteModel.java`, `MainActivity.java`):** `photoFiles` (retrocompatible con `imageFileName`) + barra dinámica **`📷 Foto 1 · 📷 Foto 2 · + Otra foto`** sobre el lienzo para procedimientos de varias pantallas.
+- **Modo Checklist interactivo (`MainActivity.java`, `activity_main.xml`):** botones **`+ [ ] Paso`** y **`☑ Modo Checklist`** en la vista de Texto que convierten cada línea `[ ]` / `[x]` en filas táctiles grandes con tachado, check verde, háptica y autoguardado.
+- **Verificado:** `testDebugUnitTest` + `assembleDebug` OK al 100 % y publicado en `zeustata/Cuaderno_Policial`.
+
 ## Hito v0.9.0 (build 10 · 2026-12-10) — Identidad Viva Policía Local de Gijón (Sillitoe + Insignia + Aurora Luminosa)
 - **Paleta Policía Local de Gijón (`colors.xml`, `bg_glass_card.xml`, `AmbientAuroraView.java`):** azul marino policial profundo (`#071226`), azul cielo patrulla (`#00B4F0`/`#38BDF8`), carmesí Gijón (`#E11D48`) y dorado insignia (`#FACC15`), con 4 halos de aurora más luminosos y tarjetas cristal con profundidad.
 - **Cabecera con identidad (`activity_main.xml`, `bg_badge_circle.xml`, `bg_sillitoe_bar.xml`):** insignia circular del icono con borde dorado junto al título degradado `Cuaderno Policial`, subtítulo *Policía Local de Gijón · Despacho IT* y franja fina de damero policial Sillitoe (`4dp`).

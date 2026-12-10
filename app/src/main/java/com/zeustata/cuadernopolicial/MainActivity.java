@@ -74,12 +74,15 @@ public class MainActivity extends AppCompatActivity {
     private AppPreferences prefs;
     private NotebookAdapter notebookAdapter;
     private NoteAdapter pageAdapter;
+    private NoteAdapter globalSearchAdapter;
 
     // Navigation state
     private AreaModel activeNotebook = null;
     private NoteModel activePage = null;
     private String pageSearchQuery = "";
     private boolean isPenMode = true;
+    private boolean isChecklistMode = false;
+    private int activePhotoIndex = 0;
     private String pendingCameraFileName = null;
 
     // 3 Screens + Aurora
@@ -89,7 +92,9 @@ public class MainActivity extends AppCompatActivity {
     private View screenEditor;
 
     // Shelf views
+    private EditText etGlobalSearch;
     private RecyclerView rvNotebooks;
+    private RecyclerView rvGlobalResults;
 
     // Pages views
     private TextView tvActiveNotebookTitle;
@@ -99,9 +104,14 @@ public class MainActivity extends AppCompatActivity {
 
     // Editor views
     private EditText etPageTitle;
+    private View scrollPhotoStrip;
+    private LinearLayout containerPhotoTabs;
     private View containerTextEditor;
     private TextView tvPinFocusBanner;
+    private TextView btnToggleChecklist;
     private EditText etPageContent;
+    private View scrollChecklistView;
+    private LinearLayout containerChecklistItems;
     private DrawingCanvasView drawingCanvas;
     private View toolbarPen;
     private TextView btnModePen;
@@ -162,11 +172,12 @@ public class MainActivity extends AppCompatActivity {
                 new ActivityResultContracts.TakePicture(),
                 success -> {
                     if (success && pendingCameraFileName != null && activePage != null) {
-                        activePage.imageFileName = pendingCameraFileName;
-                        loadPhotoIntoCanvas(pendingCameraFileName);
+                        activePage.addPhotoFile(pendingCameraFileName);
+                        activePhotoIndex = activePage.getAllPhotos().size() - 1;
+                        loadActivePhotoIntoCanvas();
                         setEditorMode(true);
                         saveActivePageSilent();
-                        Toast.makeText(this, "Foto añadida · Ya puedes rodear y apuntar con el lápiz", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Foto " + (activePhotoIndex + 1) + " añadida · Ya puedes apuntar encima", Toast.LENGTH_SHORT).show();
                     }
                     pendingCameraFileName = null;
                 });
@@ -177,11 +188,12 @@ public class MainActivity extends AppCompatActivity {
                     if (uri != null && activePage != null) {
                         String savedName = copyImageFromUriToInternal(uri);
                         if (savedName != null) {
-                            activePage.imageFileName = savedName;
-                            loadPhotoIntoCanvas(savedName);
+                            activePage.addPhotoFile(savedName);
+                            activePhotoIndex = activePage.getAllPhotos().size() - 1;
+                            loadActivePhotoIntoCanvas();
                             setEditorMode(true);
                             saveActivePageSilent();
-                            Toast.makeText(this, "Imagen añadida · Ya puedes apuntar encima con el lápiz", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "Foto " + (activePhotoIndex + 1) + " añadida · Ya puedes apuntar encima", Toast.LENGTH_SHORT).show();
                         } else {
                             Toast.makeText(this, "No se pudo cargar la imagen", Toast.LENGTH_SHORT).show();
                         }
@@ -294,11 +306,21 @@ public class MainActivity extends AppCompatActivity {
         versionBadge.setText("v" + CURRENT_APP_VERSION);
         versionBadge.setOnClickListener(v -> showChangelogDialog());
 
+        etGlobalSearch = findViewById(R.id.et_global_search);
         rvNotebooks = findViewById(R.id.rv_notebooks);
         int spanCount = getResources().getConfiguration().smallestScreenWidthDp >= 600 ? 3 : 2;
         rvNotebooks.setLayoutManager(new GridLayoutManager(this, spanCount));
         notebookAdapter = new NotebookAdapter(store, this::openNotebook);
         rvNotebooks.setAdapter(notebookAdapter);
+
+        rvGlobalResults = findViewById(R.id.rv_global_results);
+        rvGlobalResults.setLayoutManager(new LinearLayoutManager(this));
+        globalSearchAdapter = new NoteAdapter(store, note -> {
+            AreaModel nb = store.getAreaById(note.areaId);
+            if (nb != null) activeNotebook = nb;
+            openPage(note);
+        });
+        rvGlobalResults.setAdapter(globalSearchAdapter);
 
         tvActiveNotebookTitle = findViewById(R.id.tv_active_notebook_title);
         etSearchPages = findViewById(R.id.et_search_pages);
@@ -309,9 +331,14 @@ public class MainActivity extends AppCompatActivity {
         rvPages.setAdapter(pageAdapter);
 
         etPageTitle = findViewById(R.id.et_page_title);
+        scrollPhotoStrip = findViewById(R.id.scroll_photo_strip);
+        containerPhotoTabs = findViewById(R.id.container_photo_tabs);
         containerTextEditor = findViewById(R.id.container_text_editor);
         tvPinFocusBanner = findViewById(R.id.tv_pin_focus_banner);
+        btnToggleChecklist = findViewById(R.id.btn_toggle_checklist);
         etPageContent = findViewById(R.id.et_page_content);
+        scrollChecklistView = findViewById(R.id.scroll_checklist_view);
+        containerChecklistItems = findViewById(R.id.container_checklist_items);
         drawingCanvas = findViewById(R.id.drawing_canvas);
         toolbarPen = findViewById(R.id.toolbar_pen);
         btnModePen = findViewById(R.id.btn_mode_pen);
@@ -325,6 +352,35 @@ public class MainActivity extends AppCompatActivity {
     private void setupListeners() {
         findViewById(R.id.btn_menu_options).setOnClickListener(this::showOptionsMenu);
         findViewById(R.id.btn_new_notebook).setOnClickListener(v -> showAddNotebookDialog());
+
+        etGlobalSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                String q = s != null ? s.toString().trim() : "";
+                if (q.isEmpty()) {
+                    rvNotebooks.setVisibility(View.VISIBLE);
+                    rvGlobalResults.setVisibility(View.GONE);
+                } else {
+                    rvNotebooks.setVisibility(View.GONE);
+                    rvGlobalResults.setVisibility(View.VISIBLE);
+                    globalSearchAdapter.submitList(store.getFilteredNotes("", "", "", q));
+                }
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+
+        findViewById(R.id.btn_add_check_step).setOnClickListener(v -> {
+            setChecklistMode(false);
+            int start = Math.max(etPageContent.getSelectionStart(), 0);
+            Editable ed = etPageContent.getText();
+            if (ed != null) {
+                String prefix = (ed.length() == 0 || ed.toString().endsWith("\n")) ? "[ ] " : "\n[ ] ";
+                ed.insert(start, prefix);
+                etPageContent.requestFocus();
+            }
+        });
+
+        btnToggleChecklist.setOnClickListener(v -> setChecklistMode(!isChecklistMode));
 
         findViewById(R.id.btn_back_to_shelf).setOnClickListener(v -> showShelfScreen());
         findViewById(R.id.btn_new_page).setOnClickListener(v -> {
@@ -448,10 +504,12 @@ public class MainActivity extends AppCompatActivity {
         });
 
         btnPageRemovePhoto.setOnClickListener(v -> {
-            if (activePage != null) {
-                activePage.imageFileName = "";
-                drawingCanvas.setBackgroundPhoto(null);
-                btnPageRemovePhoto.setVisibility(View.GONE);
+            if (activePage != null && activePage.hasPhoto()) {
+                activePage.removePhotoAt(activePhotoIndex);
+                if (activePhotoIndex >= activePage.getAllPhotos().size()) {
+                    activePhotoIndex = Math.max(0, activePage.getAllPhotos().size() - 1);
+                }
+                loadActivePhotoIntoCanvas();
                 saveActivePageSilent();
             }
         });
@@ -552,6 +610,8 @@ public class MainActivity extends AppCompatActivity {
 
         etPageTitle.setText(page.title);
         etPageContent.setText(page.content);
+        isChecklistMode = false;
+        setChecklistMode(false);
         drawingCanvas.setPaperStyle(page.paperStyle);
         updatePaperButtonLabel(page.paperStyle);
         drawingCanvas.importStrokesJson(page.strokesJson);
@@ -560,12 +620,8 @@ public class MainActivity extends AppCompatActivity {
         drawingCanvas.setPinMode(false);
         updatePinButtonState();
 
-        if (page.hasPhoto()) {
-            loadPhotoIntoCanvas(page.imageFileName);
-        } else {
-            drawingCanvas.setBackgroundPhoto(null);
-            btnPageRemovePhoto.setVisibility(View.GONE);
-        }
+        activePhotoIndex = 0;
+        loadActivePhotoIntoCanvas();
 
         // Si la página tiene foto o trazos (o es nueva), abre directo en modo Lápiz; si solo tiene texto, abre en Texto
         boolean openInPen = page.hasPhoto() || page.hasInk() || (page.content == null || page.content.trim().isEmpty());
@@ -576,6 +632,7 @@ public class MainActivity extends AppCompatActivity {
         isPenMode = penMode;
         drawingCanvas.setVisibility(penMode ? View.VISIBLE : View.GONE);
         toolbarPen.setVisibility(penMode ? View.VISIBLE : View.GONE);
+        scrollPhotoStrip.setVisibility(penMode && activePage != null && activePage.hasPhoto() ? View.VISIBLE : View.GONE);
         containerTextEditor.setVisibility(penMode ? View.GONE : View.VISIBLE);
         if (penMode) {
             tvPinFocusBanner.setVisibility(View.GONE);
@@ -991,6 +1048,119 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void loadActivePhotoIntoCanvas() {
+        if (activePage == null || !activePage.hasPhoto()) {
+            drawingCanvas.setBackgroundPhoto(null);
+            btnPageRemovePhoto.setVisibility(View.GONE);
+            scrollPhotoStrip.setVisibility(View.GONE);
+            return;
+        }
+        List<String> photos = activePage.getAllPhotos();
+        if (activePhotoIndex < 0 || activePhotoIndex >= photos.size()) {
+            activePhotoIndex = 0;
+        }
+        loadPhotoIntoCanvas(photos.get(activePhotoIndex));
+        renderPhotoStrip(photos);
+    }
+
+    private void renderPhotoStrip(List<String> photos) {
+        containerPhotoTabs.removeAllViews();
+        if (photos.isEmpty()) {
+            scrollPhotoStrip.setVisibility(View.GONE);
+            return;
+        }
+        scrollPhotoStrip.setVisibility(isPenMode ? View.VISIBLE : View.GONE);
+        for (int i = 0; i < photos.size(); i++) {
+            final int idx = i;
+            TextView tab = new TextView(this);
+            tab.setText("📷 Foto " + (i + 1));
+            tab.setTextSize(11.5f);
+            tab.setPadding(dp(10), dp(4), dp(10), dp(4));
+            boolean sel = (i == activePhotoIndex);
+            tab.setBackgroundResource(sel ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+            tab.setTextColor(getColor(sel ? R.color.accent_sky : R.color.text_secondary));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(dp(6));
+            tab.setLayoutParams(lp);
+            tab.setOnClickListener(v -> {
+                activePhotoIndex = idx;
+                loadActivePhotoIntoCanvas();
+            });
+            containerPhotoTabs.addView(tab);
+        }
+        TextView addMore = new TextView(this);
+        addMore.setText("+ Otra foto");
+        addMore.setTextSize(11.5f);
+        addMore.setPadding(dp(10), dp(4), dp(10), dp(4));
+        addMore.setBackgroundResource(R.drawable.bg_pill_glass);
+        addMore.setTextColor(getColor(R.color.accent_emerald));
+        addMore.setOnClickListener(v -> showPhotoSourceDialog());
+        containerPhotoTabs.addView(addMore);
+    }
+
+    private void setChecklistMode(boolean enabled) {
+        isChecklistMode = enabled;
+        etPageContent.setVisibility(enabled ? View.GONE : View.VISIBLE);
+        scrollChecklistView.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        btnToggleChecklist.setBackgroundResource(enabled ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+        btnToggleChecklist.setText(enabled ? "✎ Editar texto" : "☑ Modo Checklist");
+        if (enabled) {
+            renderChecklistView();
+        }
+    }
+
+    private void renderChecklistView() {
+        containerChecklistItems.removeAllViews();
+        String text = etPageContent.getText() != null ? etPageContent.getText().toString() : "";
+        String[] lines = text.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            final int lineIdx = i;
+            String raw = lines[i];
+            String trimmed = raw.trim();
+            if (trimmed.isEmpty()) continue;
+
+            boolean isUnchecked = trimmed.startsWith("[ ]");
+            boolean isChecked = trimmed.startsWith("[x]") || trimmed.startsWith("[X]");
+
+            TextView row = new TextView(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.bottomMargin = dp(8);
+            row.setLayoutParams(lp);
+
+            if (isUnchecked || isChecked) {
+                String label = trimmed.substring(3).trim();
+                row.setText((isChecked ? "✅  " : "⬜  ") + label);
+                row.setTextSize(15.5f);
+                row.setPadding(dp(14), dp(12), dp(14), dp(12));
+                row.setBackgroundResource(isChecked ? R.drawable.bg_pill_selected : R.drawable.bg_glass_card);
+                row.setTextColor(getColor(isChecked ? R.color.accent_emerald : R.color.text_primary));
+                if (isChecked) {
+                    row.setPaintFlags(row.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+                }
+                row.setOnClickListener(v -> {
+                    v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                    lines[lineIdx] = (isChecked ? "[ ] " : "[x] ") + label;
+                    StringBuilder rebuilt = new StringBuilder();
+                    for (int k = 0; k < lines.length; k++) {
+                        rebuilt.append(lines[k]);
+                        if (k < lines.length - 1) rebuilt.append("\n");
+                    }
+                    etPageContent.setText(rebuilt.toString());
+                    saveActivePageSilent();
+                    renderChecklistView();
+                });
+            } else {
+                row.setText(trimmed);
+                row.setTextSize(14.5f);
+                row.setTextColor(getColor(R.color.text_secondary));
+                row.setPadding(dp(4), dp(6), dp(4), dp(4));
+            }
+            containerChecklistItems.addView(row);
+        }
+    }
+
     private void loadPhotoIntoCanvas(String fileName) {
         File f = new File(getPageImagesDir(), fileName);
         if (!f.exists()) {
@@ -1105,9 +1275,10 @@ public class MainActivity extends AppCompatActivity {
     private void showChangelogDialog() {
         new AlertDialog.Builder(this)
                 .setTitle("Cuaderno Policial · v" + CURRENT_APP_VERSION)
-                .setMessage("• Identidad viva Policía Local de Gijón: paleta azul marino/cielo/carmesí/dorado, insignia en cabecera y franja Sillitoe.\n"
-                        + "• Aurora Líquida más luminosa y tarjetas cristal con respuesta táctil.\n"
-                        + "• Todo listo para tus apuntes rápidos del despacho IT.")
+                .setMessage("• Versión 1.0.0 completa para el despacho IT de Policía Local de Gijón:\n"
+                        + "• Buscador global instantáneo desde la Portada en todas las libretas.\n"
+                        + "• Varias fotos dentro de la misma página (📷 Foto 1 · Foto 2 · + Otra foto).\n"
+                        + "• Modo Checklist interactivo (☑) para ir tachando pasos en 1 toque.")
                 .setPositiveButton("Entendido", null)
                 .show();
     }

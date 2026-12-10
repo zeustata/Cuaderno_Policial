@@ -1,10 +1,13 @@
 package com.zeustata.cuadernopolicial.data;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -26,6 +29,7 @@ public class NoteModel {
     public String content;
     public boolean pinned;
     public String imageFileName;
+    public List<String> photoFiles = new ArrayList<>();
     public String strokesJson;
     public String pinsJson;
     public String paperStyle;
@@ -50,7 +54,29 @@ public class NoteModel {
     }
 
     public boolean hasPhoto() {
-        return imageFileName != null && !imageFileName.trim().isEmpty();
+        return !photoFiles.isEmpty() || (imageFileName != null && !imageFileName.trim().isEmpty());
+    }
+
+    public List<String> getAllPhotos() {
+        if (photoFiles.isEmpty() && imageFileName != null && !imageFileName.trim().isEmpty()) {
+            photoFiles.add(imageFileName.trim());
+        }
+        return photoFiles;
+    }
+
+    public void addPhotoFile(String fileName) {
+        if (fileName == null || fileName.trim().isEmpty()) return;
+        getAllPhotos();
+        photoFiles.add(fileName.trim());
+        imageFileName = photoFiles.get(0);
+    }
+
+    public void removePhotoAt(int index) {
+        getAllPhotos();
+        if (index >= 0 && index < photoFiles.size()) {
+            photoFiles.remove(index);
+        }
+        imageFileName = photoFiles.isEmpty() ? "" : photoFiles.get(0);
     }
 
     public boolean hasInk() {
@@ -108,6 +134,11 @@ public class NoteModel {
         obj.put("content", content);
         obj.put("pinned", pinned);
         obj.put("imageFileName", imageFileName != null ? imageFileName : "");
+        JSONArray photosArr = new JSONArray();
+        for (String pf : getAllPhotos()) {
+            photosArr.put(pf);
+        }
+        obj.put("photoFiles", photosArr);
         obj.put("strokesJson", strokesJson != null ? strokesJson : "[]");
         obj.put("pinsJson", pinsJson != null ? pinsJson : "[]");
         obj.put("paperStyle", paperStyle != null ? paperStyle : "grid");
@@ -126,6 +157,17 @@ public class NoteModel {
         n.content = obj.optString("content", "");
         n.pinned = obj.optBoolean("pinned", false);
         n.imageFileName = obj.optString("imageFileName", "");
+        n.photoFiles = new ArrayList<>();
+        JSONArray photosArr = obj.optJSONArray("photoFiles");
+        if (photosArr != null) {
+            for (int i = 0; i < photosArr.length(); i++) {
+                String pf = photosArr.optString(i, "").trim();
+                if (!pf.isEmpty()) n.photoFiles.add(pf);
+            }
+        }
+        if (n.photoFiles.isEmpty() && !n.imageFileName.trim().isEmpty()) {
+            n.photoFiles.add(n.imageFileName.trim());
+        }
         n.strokesJson = obj.optString("strokesJson", "[]");
         n.pinsJson = obj.optString("pinsJson", "[]");
         n.paperStyle = obj.optString("paperStyle", "grid");

@@ -1,5 +1,10 @@
 # CHANGELOG — Cuaderno Policial
 
+## v1.0.0 (2026-12-10)
+- **Buscador global en Portada:** Encuentra cualquier apunte entre todas tus libretas al instante.
+- **Multi-foto en una misma página:** Añade varias capturas (`📷 Foto 1 · Foto 2 · + Otra foto`) dentro de un mismo procedimiento.
+- **Modo Checklist interactivo (`☑`):** Añade pasos `[ ]` y táchalos en 1 toque con autoguardado.
+
 ## v0.9.0 (2026-12-10)
 - **Identidad viva Policía Local de Gijón:** Paleta azul marino/cielo/carmesí/dorado, insignia en cabecera, franja Sillitoe y Aurora Líquida más luminosa.
 - **Tarjetas vivas:** Acabado cristal con mayor profundidad y micro-rebote táctil al abrir cada libreta.
