@@ -1829,7 +1829,9 @@ public class MainActivity extends AppCompatActivity {
 
             File dir = new File(getCacheDir(), "exports");
             if (!dir.exists()) dir.mkdirs();
-            File out = new File(dir, "CuadernoPolicial_Aula.html");
+            String stamp = new java.text.SimpleDateFormat("dd-MM-yyyy_HH-mm", java.util.Locale.getDefault())
+                    .format(new java.util.Date());
+            File out = new File(dir, "CuadernoPolicial_Aula_" + stamp + ".html");
             try (FileOutputStream fos = new FileOutputStream(out)) {
                 fos.write(finalHtml.getBytes(StandardCharsets.UTF_8));
             }

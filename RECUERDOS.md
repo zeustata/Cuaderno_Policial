@@ -2,6 +2,10 @@
 
 > **Regla específica de proyecto (2026-12-16):** Proyecto de uso exclusivo de Lendo (igual que `identificacion` y `Calendario_Turnos`): tras compilar y pasar tests con éxito, se puede subir directamente a GitHub OTA y enviar APK a Telegram sin espera intermedia.
 
+## Hito v1.6.4 (build 34 · 2026-12-16) — Fecha y Hora Automática en el Archivo del Visor de Aula
+- **Nombre con fecha y hora (`MainActivity.java`):** el archivo exportado para el aula pasa a nombrarse `CuadernoPolicial_Aula_dd-MM-yyyy_HH-mm.html` para reconocer al instante la última versión en Telegram, Descargas o pendrive.
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.6.4.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
+
 ## Hito v1.6.3 (build 33 · 2026-12-16) — Visor de Aula en 1 Único Archivo `.html` Autocontenido (Doble Clic y Listo)
 - **Cero pasos intermedios (`MainActivity.java`, `Visor_Aula_CuadernoPolicial.html`):** **`🖥️ Enviar Visor de Aula (1 archivo .html)`** incrusta automáticamente todas las libretas, tutoriales, fotos (Base64), trazos y pines dentro de un único archivo **`CuadernoPolicial_Aula.html`**. Al hacer doble clic en Windows (o en la pantalla táctil de 70") se abre directo en tus Libretas sin descomprimir ni buscar ningún `.zip`.
 - **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.6.3.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
