@@ -173,12 +173,13 @@ public class MainActivity extends AppCompatActivity {
                 new ActivityResultContracts.TakePicture(),
                 success -> {
                     if (success && pendingCameraFileName != null && activePage != null) {
+                        saveCurrentSlideInkToModel();
                         activePage.addPhotoFile(pendingCameraFileName);
                         activePhotoIndex = activePage.getAllPhotos().size() - 1;
                         loadActivePhotoIntoCanvas();
                         setEditorMode(true);
                         saveActivePageSilent();
-                        Toast.makeText(this, "Foto " + (activePhotoIndex + 1) + " añadida · Ya puedes apuntar encima", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Diapositiva " + (activePhotoIndex + 1) + " añadida · Lienzo limpio listo", Toast.LENGTH_SHORT).show();
                     }
                     pendingCameraFileName = null;
                 });
@@ -189,12 +190,13 @@ public class MainActivity extends AppCompatActivity {
                     if (uri != null && activePage != null) {
                         String savedName = copyImageFromUriToInternal(uri);
                         if (savedName != null) {
+                            saveCurrentSlideInkToModel();
                             activePage.addPhotoFile(savedName);
                             activePhotoIndex = activePage.getAllPhotos().size() - 1;
                             loadActivePhotoIntoCanvas();
                             setEditorMode(true);
                             saveActivePageSilent();
-                            Toast.makeText(this, "Foto " + (activePhotoIndex + 1) + " añadida · Ya puedes apuntar encima", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "Diapositiva " + (activePhotoIndex + 1) + " añadida · Lienzo limpio listo", Toast.LENGTH_SHORT).show();
                         } else {
                             Toast.makeText(this, "No se pudo cargar la imagen", Toast.LENGTH_SHORT).show();
                         }
@@ -640,8 +642,8 @@ public class MainActivity extends AppCompatActivity {
 
         activePage.title = title.isEmpty() ? "Apunte " + activePage.getFormattedDate() : title;
         activePage.content = content;
-        activePage.strokesJson = strokes;
-        activePage.pinsJson = drawingCanvas.exportPinsJson();
+        activePage.setStrokesForSlide(activePhotoIndex, strokes);
+        activePage.setPinsForSlide(activePhotoIndex, drawingCanvas.exportPinsJson());
         activePage.paperStyle = drawingCanvas.getPaperStyle();
         store.upsertNote(activePage);
     }
@@ -810,6 +812,7 @@ public class MainActivity extends AppCompatActivity {
                     ? ("➡ Ir a diapositiva " + (nextIdx + 1))
                     : "⬅ Volver a diapositiva 1";
             builder.setPositiveButton(slideLabel, (d, w) -> {
+                saveCurrentSlideInkToModel();
                 activePhotoIndex = nextIdx;
                 loadActivePhotoIntoCanvas();
             });
@@ -1147,9 +1150,19 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void saveCurrentSlideInkToModel() {
+        if (activePage == null || drawingCanvas == null) return;
+        activePage.setStrokesForSlide(activePhotoIndex, drawingCanvas.exportStrokesJson());
+        activePage.setPinsForSlide(activePhotoIndex, drawingCanvas.exportPinsJson());
+    }
+
     private void loadActivePhotoIntoCanvas() {
         if (activePage == null || !activePage.hasPhoto()) {
             drawingCanvas.setBackgroundPhoto(null);
+            if (activePage != null) {
+                drawingCanvas.importStrokesJson(activePage.getStrokesForSlide(0));
+                drawingCanvas.importPinsJson(activePage.getPinsForSlide(0));
+            }
             btnPageRemovePhoto.setVisibility(View.GONE);
             scrollPhotoStrip.setVisibility(View.GONE);
             return;
@@ -1158,6 +1171,8 @@ public class MainActivity extends AppCompatActivity {
         if (activePhotoIndex < 0 || activePhotoIndex >= photos.size()) {
             activePhotoIndex = 0;
         }
+        drawingCanvas.importStrokesJson(activePage.getStrokesForSlide(activePhotoIndex));
+        drawingCanvas.importPinsJson(activePage.getPinsForSlide(activePhotoIndex));
         loadPhotoIntoCanvas(photos.get(activePhotoIndex));
         renderPhotoStrip(photos);
     }
@@ -1183,6 +1198,8 @@ public class MainActivity extends AppCompatActivity {
             lp.setMarginEnd(dp(6));
             tab.setLayoutParams(lp);
             tab.setOnClickListener(v -> {
+                if (idx == activePhotoIndex) return;
+                saveCurrentSlideInkToModel();
                 activePhotoIndex = idx;
                 loadActivePhotoIntoCanvas();
             });

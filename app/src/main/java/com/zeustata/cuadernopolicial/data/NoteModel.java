@@ -30,6 +30,8 @@ public class NoteModel {
     public boolean pinned;
     public String imageFileName;
     public List<String> photoFiles = new ArrayList<>();
+    public List<String> slideStrokes = new ArrayList<>();
+    public List<String> slidePins = new ArrayList<>();
     public String strokesJson;
     public String pinsJson;
     public String paperStyle;
@@ -67,16 +69,62 @@ public class NoteModel {
     public void addPhotoFile(String fileName) {
         if (fileName == null || fileName.trim().isEmpty()) return;
         getAllPhotos();
+        ensureSlideArrays();
         photoFiles.add(fileName.trim());
+        slideStrokes.add("[]");
+        slidePins.add("[]");
         imageFileName = photoFiles.get(0);
     }
 
     public void removePhotoAt(int index) {
         getAllPhotos();
+        ensureSlideArrays();
         if (index >= 0 && index < photoFiles.size()) {
             photoFiles.remove(index);
+            if (index < slideStrokes.size()) slideStrokes.remove(index);
+            if (index < slidePins.size()) slidePins.remove(index);
         }
         imageFileName = photoFiles.isEmpty() ? "" : photoFiles.get(0);
+    }
+
+    private void ensureSlideArrays() {
+        int count = Math.max(1, photoFiles.size());
+        while (slideStrokes.size() < count) {
+            slideStrokes.add(slideStrokes.isEmpty() && strokesJson != null ? strokesJson : "[]");
+        }
+        while (slidePins.size() < count) {
+            slidePins.add(slidePins.isEmpty() && pinsJson != null ? pinsJson : "[]");
+        }
+    }
+
+    public String getStrokesForSlide(int index) {
+        ensureSlideArrays();
+        int idx = Math.max(0, Math.min(index, slideStrokes.size() - 1));
+        return slideStrokes.get(idx);
+    }
+
+    public void setStrokesForSlide(int index, String json) {
+        ensureSlideArrays();
+        String val = json != null ? json : "[]";
+        if (index >= 0 && index < slideStrokes.size()) {
+            slideStrokes.set(index, val);
+        }
+        if (index == 0) strokesJson = val;
+    }
+
+    public String getPinsForSlide(int index) {
+        ensureSlideArrays();
+        int idx = Math.max(0, Math.min(index, slidePins.size() - 1));
+        return slidePins.get(idx);
+    }
+
+    public void setPinsForSlide(int index, String json) {
+        ensureSlideArrays();
+        String val = json != null ? json : "[]";
+        if (index >= 0 && index < slidePins.size()) {
+            slidePins.set(index, val);
+        }
+        if (index == 0) pinsJson = val;
     }
 
     public boolean hasInk() {
@@ -139,6 +187,12 @@ public class NoteModel {
             photosArr.put(pf);
         }
         obj.put("photoFiles", photosArr);
+        JSONArray stArr = new JSONArray();
+        for (String st : slideStrokes) stArr.put(st != null ? st : "[]");
+        obj.put("slideStrokes", stArr);
+        JSONArray pnArr = new JSONArray();
+        for (String pn : slidePins) pnArr.put(pn != null ? pn : "[]");
+        obj.put("slidePins", pnArr);
         obj.put("strokesJson", strokesJson != null ? strokesJson : "[]");
         obj.put("pinsJson", pinsJson != null ? pinsJson : "[]");
         obj.put("paperStyle", paperStyle != null ? paperStyle : "grid");
@@ -170,6 +224,17 @@ public class NoteModel {
         }
         n.strokesJson = obj.optString("strokesJson", "[]");
         n.pinsJson = obj.optString("pinsJson", "[]");
+        n.slideStrokes = new ArrayList<>();
+        JSONArray stArr = obj.optJSONArray("slideStrokes");
+        if (stArr != null) {
+            for (int i = 0; i < stArr.length(); i++) n.slideStrokes.add(stArr.optString(i, "[]"));
+        }
+        n.slidePins = new ArrayList<>();
+        JSONArray pnArr = obj.optJSONArray("slidePins");
+        if (pnArr != null) {
+            for (int i = 0; i < pnArr.length(); i++) n.slidePins.add(pnArr.optString(i, "[]"));
+        }
+        n.ensureSlideArrays();
         n.paperStyle = obj.optString("paperStyle", "grid");
         n.createdAt = obj.optLong("createdAt", System.currentTimeMillis());
         n.updatedAt = obj.optLong("updatedAt", n.createdAt);

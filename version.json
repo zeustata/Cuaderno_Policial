@@ -1,6 +1,6 @@
 {
-  "versionCode": 18,
-  "versionName": "1.3.3",
+  "versionCode": 19,
+  "versionName": "1.4.0",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.3.3: Renombrado a Diapositivas (🖼 Diap. 1, + Diapositiva) y botón directo «🗑 Borrar diap. N» con confirmación en la barra de diapositivas."
+  "notes": "Versión 1.4.0: Pines y trazos 100% independientes por diapositiva (Diap. 1, Diap. 2, Diap. 3… ya no heredan lo pintado en la primera)."
 }
