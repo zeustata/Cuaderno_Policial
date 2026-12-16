@@ -346,7 +346,7 @@ public class MainActivity extends AppCompatActivity {
         btnModeText = findViewById(R.id.btn_mode_text);
         btnPenPaper = findViewById(R.id.btn_pen_paper);
         btnPenStylusOnly = findViewById(R.id.btn_pen_stylus_only);
-        btnPenPin = findViewById(R.id.btn_pen_pin);
+        btnPenPin = findViewById(R.id.btn_pen_tools_menu);
         btnPageRemovePhoto = findViewById(R.id.btn_page_remove_photo);
     }
 
@@ -418,16 +418,9 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "Página guardada", Toast.LENGTH_SHORT).show();
         });
 
-        // Pen tools
-        btnPenPin.setOnClickListener(v -> {
-            boolean next = !drawingCanvas.isPinMode();
-            drawingCanvas.setPinMode(next);
-            activeToolId = next ? "pin" : "blue";
-            updateToolHighlights();
-            if (next) {
-                Toast.makeText(this, "Toca en la foto donde quieras poner el punto ①", Toast.LENGTH_SHORT).show();
-            }
-        });
+        // Desplegable tipo Office para herramientas de creación/edición
+        TextView btnToolsMenu = findViewById(R.id.btn_pen_tools_menu);
+        btnToolsMenu.setOnClickListener(v -> showCreationToolsMenu(v));
 
         drawingCanvas.setPinListener(new DrawingCanvasView.PinListener() {
             @Override
@@ -441,42 +434,6 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        findViewById(R.id.btn_pen_blue).setOnClickListener(v -> {
-            drawingCanvas.setPenTool(Color.parseColor("#38BDF8"), 3.4f, false, "oval");
-            activeToolId = "blue";
-            updateToolHighlights();
-            Toast.makeText(this, "◯ Rodear (círculo / óvalo perfecto)", Toast.LENGTH_SHORT).show();
-        });
-        findViewById(R.id.btn_pen_white).setOnClickListener(v -> {
-            drawingCanvas.setPenTool(Color.parseColor("#F8FAFC"), 3.2f, false, "free");
-            activeToolId = "white";
-            updateToolHighlights();
-            Toast.makeText(this, "✎ Libre (mano alzada)", Toast.LENGTH_SHORT).show();
-        });
-        TextView btnRed = findViewById(R.id.btn_pen_red);
-        btnRed.setOnClickListener(v -> {
-            if ("red".equals(activeToolId)) {
-                redTriangleMode = !redTriangleMode;
-            }
-            String shape = redTriangleMode ? "triangle" : "rect";
-            btnRed.setText(redTriangleMode ? "△ Triángulo" : "▭ Recuadro");
-            drawingCanvas.setPenTool(Color.parseColor("#FB7185"), 3.4f, false, shape);
-            activeToolId = "red";
-            updateToolHighlights();
-            Toast.makeText(this, redTriangleMode ? "△ Triángulo rojo" : "▭ Recuadro rojo", Toast.LENGTH_SHORT).show();
-        });
-        findViewById(R.id.btn_pen_arrow).setOnClickListener(v -> {
-            drawingCanvas.setPenTool(Color.parseColor("#FACC15"), 3.8f, false, "arrow");
-            activeToolId = "arrow";
-            updateToolHighlights();
-            Toast.makeText(this, "↗ Flecha señalizadora", Toast.LENGTH_SHORT).show();
-        });
-        findViewById(R.id.btn_pen_censor).setOnClickListener(v -> {
-            drawingCanvas.setPenTool(Color.parseColor("#090D16"), 2.0f, false, "censor");
-            activeToolId = "censor";
-            updateToolHighlights();
-            Toast.makeText(this, "⬛ Tapar datos sensibles (LOPD)", Toast.LENGTH_SHORT).show();
-        });
         findViewById(R.id.btn_pen_class).setOnClickListener(v -> {
             boolean next = !drawingCanvas.isLaserMode();
             drawingCanvas.setLaserMode(next);
@@ -489,18 +446,6 @@ public class MainActivity extends AppCompatActivity {
             studyMode = !studyMode;
             updateToolHighlights();
             Toast.makeText(this, studyMode ? "👁 Modo Repaso ON (toca los pines ① ② ③ para probar tu memoria)" : "Modo Repaso OFF", Toast.LENGTH_SHORT).show();
-        });
-        findViewById(R.id.btn_pen_highlight).setOnClickListener(v -> {
-            drawingCanvas.setPenTool(Color.parseColor("#FACC15"), 14f, true, "free");
-            activeToolId = "highlight";
-            updateToolHighlights();
-            Toast.makeText(this, "🖍 Subrayador recto", Toast.LENGTH_SHORT).show();
-        });
-        findViewById(R.id.btn_pen_eraser).setOnClickListener(v -> {
-            drawingCanvas.setEraserMode(true);
-            activeToolId = "eraser";
-            updateToolHighlights();
-            Toast.makeText(this, "⌫ Goma (toca un trazo o forma)", Toast.LENGTH_SHORT).show();
         });
         findViewById(R.id.btn_pen_undo).setOnClickListener(v -> drawingCanvas.undo());
 
@@ -705,27 +650,90 @@ public class MainActivity extends AppCompatActivity {
         updateToolHighlights();
     }
 
+    private void showCreationToolsMenu(View anchor) {
+        android.widget.PopupMenu menu = new android.widget.PopupMenu(this, anchor);
+        menu.getMenu().add(0, 1, 0, "① Pin numerado");
+        menu.getMenu().add(0, 2, 1, "◯ Rodear (Azul)");
+        menu.getMenu().add(0, 3, 2, "✎ Trazo libre (Blanco)");
+        menu.getMenu().add(0, 4, 3, "▭ Recuadro (Rojo)");
+        menu.getMenu().add(0, 5, 4, "△ Triángulo (Rojo)");
+        menu.getMenu().add(0, 6, 5, "↗ Flecha señalizadora");
+        menu.getMenu().add(0, 7, 6, "⬛ Tapar datos (LOPD)");
+        menu.getMenu().add(0, 8, 7, "🖍 Subrayador recto");
+        menu.getMenu().add(0, 9, 8, "⌫ Goma de borrar");
+        menu.setOnMenuItemClickListener(item -> {
+            switch (item.getItemId()) {
+                case 1:
+                    drawingCanvas.setPinMode(true);
+                    activeToolId = "pin";
+                    Toast.makeText(this, "Toca en la foto donde quieras poner el punto ①", Toast.LENGTH_SHORT).show();
+                    break;
+                case 2:
+                    drawingCanvas.setPenTool(Color.parseColor("#38BDF8"), 3.4f, false, "oval");
+                    activeToolId = "blue";
+                    break;
+                case 3:
+                    drawingCanvas.setPenTool(Color.parseColor("#F8FAFC"), 3.2f, false, "free");
+                    activeToolId = "white";
+                    break;
+                case 4:
+                    redTriangleMode = false;
+                    drawingCanvas.setPenTool(Color.parseColor("#FB7185"), 3.4f, false, "rect");
+                    activeToolId = "red";
+                    break;
+                case 5:
+                    redTriangleMode = true;
+                    drawingCanvas.setPenTool(Color.parseColor("#FB7185"), 3.4f, false, "triangle");
+                    activeToolId = "red";
+                    break;
+                case 6:
+                    drawingCanvas.setPenTool(Color.parseColor("#FACC15"), 3.8f, false, "arrow");
+                    activeToolId = "arrow";
+                    break;
+                case 7:
+                    drawingCanvas.setPenTool(Color.parseColor("#090D16"), 2.0f, false, "censor");
+                    activeToolId = "censor";
+                    break;
+                case 8:
+                    drawingCanvas.setPenTool(Color.parseColor("#FACC15"), 14f, true, "free");
+                    activeToolId = "highlight";
+                    break;
+                case 9:
+                    drawingCanvas.setEraserMode(true);
+                    activeToolId = "eraser";
+                    break;
+            }
+            updateToolHighlights();
+            return true;
+        });
+        menu.show();
+    }
+
     private void updateToolHighlights() {
         boolean pinActive = drawingCanvas.isPinMode();
         if (pinActive) activeToolId = "pin";
         else if ("pin".equals(activeToolId)) activeToolId = "blue";
 
-        btnPenPin.setBackgroundResource("pin".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
-        btnPenPin.setText("pin".equals(activeToolId) ? "① Pin ON" : "① Pin");
+        String label = "◯ Rodear ▾";
+        int color = Color.parseColor("#38BDF8");
+        if ("pin".equals(activeToolId)) { label = "① Pin ON ▾"; color = Color.parseColor("#FACC15"); }
+        else if ("white".equals(activeToolId)) { label = "✎ Libre ▾"; color = Color.parseColor("#F8FAFC"); }
+        else if ("red".equals(activeToolId)) { label = redTriangleMode ? "△ Triángulo ▾" : "▭ Recuadro ▾"; color = Color.parseColor("#FB7185"); }
+        else if ("arrow".equals(activeToolId)) { label = "↗ Flecha ▾"; color = Color.parseColor("#FACC15"); }
+        else if ("censor".equals(activeToolId)) { label = "⬛ Tapar ▾"; color = Color.parseColor("#CBD5E1"); }
+        else if ("highlight".equals(activeToolId)) { label = "🖍 Subrayar ▾"; color = Color.parseColor("#FACC15"); }
+        else if ("eraser".equals(activeToolId)) { label = "⌫ Goma ▾"; color = Color.parseColor("#E2E8F0"); }
 
-        findViewById(R.id.btn_pen_blue).setBackgroundResource("blue".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
-        findViewById(R.id.btn_pen_white).setBackgroundResource("white".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
-        findViewById(R.id.btn_pen_red).setBackgroundResource("red".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
-        findViewById(R.id.btn_pen_arrow).setBackgroundResource("arrow".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
-        findViewById(R.id.btn_pen_censor).setBackgroundResource("censor".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+        btnPenPin.setText(label);
+        btnPenPin.setTextColor(color);
+        btnPenPin.setBackgroundResource(drawingCanvas.isLaserMode() ? R.drawable.bg_pill_glass : R.drawable.bg_pill_selected);
+
         TextView btnClass = findViewById(R.id.btn_pen_class);
         btnClass.setBackgroundResource(drawingCanvas.isLaserMode() ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
         btnClass.setText(drawingCanvas.isLaserMode() ? "🔴 Láser ON" : "▶ Clase");
         TextView btnStudy = findViewById(R.id.btn_pen_study);
         btnStudy.setBackgroundResource(studyMode ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
         btnStudy.setText(studyMode ? "👁 Repaso ON" : "👁 Repaso");
-        findViewById(R.id.btn_pen_highlight).setBackgroundResource("highlight".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
-        findViewById(R.id.btn_pen_eraser).setBackgroundResource("eraser".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
     }
 
     private void showCreatePinDialog(float nx, float ny) {

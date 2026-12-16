@@ -415,52 +415,12 @@
                 android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/btn_pen_pin"
+                    android:id="@+id/btn_pen_tools_menu"
                     style="@style/QuickToolButton"
-                    android:text="① Pin"
-                    android:textColor="@color/accent_gold"
+                    android:background="@drawable/bg_pill_selected"
+                    android:text="◯ Rodear ▾"
+                    android:textColor="#38BDF8"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/btn_pen_blue"
-                    style="@style/QuickToolButton"
-                    android:text="◯ Rodear"
-                    android:textColor="#38BDF8" />
-
-                <TextView
-                    android:id="@+id/btn_pen_white"
-                    style="@style/QuickToolButton"
-                    android:text="✎ Libre"
-                    android:textColor="#F8FAFC" />
-
-                <TextView
-                    android:id="@+id/btn_pen_red"
-                    style="@style/QuickToolButton"
-                    android:text="▭ Recuadro"
-                    android:textColor="#FB7185" />
-
-                <TextView
-                    android:id="@+id/btn_pen_arrow"
-                    style="@style/QuickToolButton"
-                    android:text="↗ Flecha"
-                    android:textColor="#FACC15" />
-
-                <TextView
-                    android:id="@+id/btn_pen_censor"
-                    style="@style/QuickToolButton"
-                    android:text="⬛ Tapar"
-                    android:textColor="#CBD5E1" />
-
-                <TextView
-                    android:id="@+id/btn_pen_highlight"
-                    style="@style/QuickToolButton"
-                    android:text="🖍 Subrayar"
-                    android:textColor="#FACC15" />
-
-                <TextView
-                    android:id="@+id/btn_pen_eraser"
-                    style="@style/QuickToolButton"
-                    android:text="⌫ Goma" />
 
                 <TextView
                     android:id="@+id/btn_pen_undo"

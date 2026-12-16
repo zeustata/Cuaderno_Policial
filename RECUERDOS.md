@@ -2,6 +2,10 @@
 
 > **Regla específica de proyecto (2026-12-16):** Proyecto de uso exclusivo de Lendo (igual que `identificacion` y `Calendario_Turnos`): tras compilar y pasar tests con éxito, se puede subir directamente a GitHub OTA y enviar APK a Telegram sin espera intermedia.
 
+## Hito v1.3.0 (build 15 · 2026-12-16) — Desplegable de Creación tipo Office (`PopupMenu`)
+- **Barra ultralimpia (`activity_main.xml`, `MainActivity.java`):** sustituidos los 8 botones individuales de creación por un único botón desplegable tipo Microsoft Office (**`btn_pen_tools_menu`**, ej. `◯ Rodear ▾`) que muestra siempre la herramienta activa y despliega `PopupMenu` con las 9 herramientas (`① Pin`, `◯ Rodear`, `✎ Libre`, `▭ Recuadro`, `△ Triángulo`, `↗ Flecha`, `⬛ Tapar LOPD`, `🖍 Subrayar`, `⌫ Goma`).
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.3.0.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
+
 ## Hito v1.2.1 (build 14 · 2026-12-16) — Separación Ergonómica Aula/Estudio vs Creación
 - **Franja dedicada `AULA / ESTUDIO:` (`activity_main.xml`):** sacados **`▶ Clase`** y **`👁 Repaso`** de la barra de herramientas de Creación del lápiz a su propia fila dedicada encima del lienzo (cumpliendo Ley 11).
 - **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.2.1.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
