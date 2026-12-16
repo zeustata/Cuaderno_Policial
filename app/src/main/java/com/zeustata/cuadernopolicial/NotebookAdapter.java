@@ -18,6 +18,7 @@ import java.util.List;
 public class NotebookAdapter extends RecyclerView.Adapter<NotebookAdapter.VH> {
     public interface Listener {
         void onNotebookClicked(AreaModel area);
+        void onNotebookLongClicked(AreaModel area);
     }
 
     private final NotebookStore store;
@@ -65,6 +66,11 @@ public class NotebookAdapter extends RecyclerView.Adapter<NotebookAdapter.VH> {
                         v.animate().scaleX(1f).scaleY(1f).setDuration(90).start();
                         listener.onNotebookClicked(area);
                     }).start();
+        });
+        h.itemView.setOnLongClickListener(v -> {
+            v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+            listener.onNotebookLongClicked(area);
+            return true;
         });
     }
 

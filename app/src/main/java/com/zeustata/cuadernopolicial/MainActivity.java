@@ -313,7 +313,17 @@ public class MainActivity extends AppCompatActivity {
         rvNotebooks = findViewById(R.id.rv_notebooks);
         int spanCount = getResources().getConfiguration().smallestScreenWidthDp >= 600 ? 3 : 2;
         rvNotebooks.setLayoutManager(new GridLayoutManager(this, spanCount));
-        notebookAdapter = new NotebookAdapter(store, this::openNotebook);
+        notebookAdapter = new NotebookAdapter(store, new NotebookAdapter.Listener() {
+            @Override
+            public void onNotebookClicked(AreaModel area) {
+                openNotebook(area);
+            }
+
+            @Override
+            public void onNotebookLongClicked(AreaModel area) {
+                showEditNotebookDialog(area);
+            }
+        });
         rvNotebooks.setAdapter(notebookAdapter);
 
         rvGlobalResults = findViewById(R.id.rv_global_results);
@@ -1518,6 +1528,71 @@ public class MainActivity extends AppCompatActivity {
                     notebookAdapter.submitList(store.getAreas());
                     Toast.makeText(this, "Libreta «" + name + "» creada", Toast.LENGTH_SHORT).show();
                 })
+                .setNegativeButton("Cancelar", null)
+                .create();
+        attachStylusKeyboardSupport(dlg, etName, etSub);
+        dlg.show();
+    }
+
+    private void showEditNotebookDialog(AreaModel area) {
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(dp(20), dp(12), dp(20), dp(4));
+
+        EditText etName = new EditText(this);
+        etName.setHint("Nombre de la libreta");
+        etName.setText(area.name);
+        etName.setSelection(etName.getText().length());
+        layout.addView(etName);
+
+        EditText etSub = new EditText(this);
+        etSub.setHint("Descripción corta (opcional)");
+        etSub.setText(area.subtitle != null ? area.subtitle : "");
+        layout.addView(etSub);
+
+        int initialIdx = 0;
+        for (int i = 0; i < AREA_COLOR_HEXES.length; i++) {
+            if (AREA_COLOR_HEXES[i].equalsIgnoreCase(area.colorHex)) {
+                initialIdx = i;
+                break;
+            }
+        }
+        final int[] chosenColorIdx = {initialIdx};
+        TextView tvColor = new TextView(this);
+        tvColor.setText("Color: " + AREA_COLOR_NAMES[chosenColorIdx[0]] + " (toca para cambiar)");
+        tvColor.setPadding(0, dp(12), 0, dp(4));
+        tvColor.setTextColor(Color.parseColor(AREA_COLOR_HEXES[chosenColorIdx[0]]));
+        tvColor.setOnClickListener(v -> {
+            chosenColorIdx[0] = (chosenColorIdx[0] + 1) % AREA_COLOR_HEXES.length;
+            tvColor.setText("Color: " + AREA_COLOR_NAMES[chosenColorIdx[0]] + " (toca para cambiar)");
+            tvColor.setTextColor(Color.parseColor(AREA_COLOR_HEXES[chosenColorIdx[0]]));
+        });
+        layout.addView(tvColor);
+
+        AlertDialog dlg = new AlertDialog.Builder(this)
+                .setTitle("Editar libreta")
+                .setView(layout)
+                .setPositiveButton("Guardar", (d, w) -> {
+                    String name = etName.getText().toString().trim();
+                    if (name.isEmpty()) return;
+                    String sub = etSub.getText().toString().trim();
+                    area.name = name;
+                    area.subtitle = sub.isEmpty() ? "Libreta de apuntes" : sub;
+                    area.colorHex = AREA_COLOR_HEXES[chosenColorIdx[0]];
+                    store.save();
+                    notebookAdapter.submitList(store.getAreas());
+                    Toast.makeText(this, "Libreta actualizada", Toast.LENGTH_SHORT).show();
+                })
+                .setNeutralButton("Eliminar", (d, w) -> new AlertDialog.Builder(this)
+                        .setTitle("Eliminar libreta")
+                        .setMessage("¿Seguro que quieres borrar «" + area.name + "» y todas sus páginas?")
+                        .setPositiveButton("Borrar", (d2, w2) -> {
+                            store.deleteArea(area.id);
+                            notebookAdapter.submitList(store.getAreas());
+                            Toast.makeText(this, "Libreta eliminada", Toast.LENGTH_SHORT).show();
+                        })
+                        .setNegativeButton("Cancelar", null)
+                        .show())
                 .setNegativeButton("Cancelar", null)
                 .create();
         attachStylusKeyboardSupport(dlg, etName, etSub);

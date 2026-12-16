@@ -1,6 +1,6 @@
 {
-  "versionCode": 22,
-  "versionName": "1.5.2",
+  "versionCode": 23,
+  "versionName": "1.5.3",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.5.2: Forzado de apertura automática del teclado en pantalla (compatible con lápiz Honor Magic-Pencil) al crear libretas y editar pines."
+  "notes": "Versión 1.5.3: Pulsación larga sobre cualquier libreta para editar su nombre, descripción, color o eliminarla."
 }
