@@ -1,6 +1,6 @@
 {
-  "versionCode": 25,
-  "versionName": "1.5.5",
+  "versionCode": 26,
+  "versionName": "1.5.6",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.5.5: Jerarquía clara Libreta → Tutoriales (+ Nuevo tutorial) → Páginas (Pág. 1, Pág. 2…)."
+  "notes": "Versión 1.5.6: Pulsación larga sobre cualquier tutorial para renombrarlo o eliminarlo (con teclado automático compatible con lápiz)."
 }

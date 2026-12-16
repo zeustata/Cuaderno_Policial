@@ -340,7 +340,17 @@ public class MainActivity extends AppCompatActivity {
         rvPages = findViewById(R.id.rv_pages);
         tvEmptyPages = findViewById(R.id.tv_empty_pages);
         rvPages.setLayoutManager(new LinearLayoutManager(this));
-        pageAdapter = new NoteAdapter(store, this::openPage);
+        pageAdapter = new NoteAdapter(store, new NoteAdapter.Listener() {
+            @Override
+            public void onNoteSelected(NoteModel note) {
+                openPage(note);
+            }
+
+            @Override
+            public void onNoteLongPressed(NoteModel note) {
+                showRenameTutorialDialog(note);
+            }
+        });
         rvPages.setAdapter(pageAdapter);
 
         etPageTitle = findViewById(R.id.et_page_title);
@@ -1596,6 +1606,44 @@ public class MainActivity extends AppCompatActivity {
                 .setNegativeButton("Cancelar", null)
                 .create();
         attachStylusKeyboardSupport(dlg, etName, etSub);
+        dlg.show();
+    }
+
+    private void showRenameTutorialDialog(NoteModel note) {
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(dp(20), dp(12), dp(20), dp(4));
+
+        EditText etTitle = new EditText(this);
+        etTitle.setHint("Título del tutorial");
+        etTitle.setText(note.title != null ? note.title : "");
+        etTitle.setSelection(etTitle.getText().length());
+        layout.addView(etTitle);
+
+        AlertDialog dlg = new AlertDialog.Builder(this)
+                .setTitle("Editar tutorial")
+                .setView(layout)
+                .setPositiveButton("Guardar", (d, w) -> {
+                    String title = etTitle.getText().toString().trim();
+                    if (title.isEmpty()) return;
+                    note.title = title;
+                    store.upsertNote(note);
+                    refreshPagesList();
+                    Toast.makeText(this, "Tutorial renombrado", Toast.LENGTH_SHORT).show();
+                })
+                .setNeutralButton("Eliminar", (d, w) -> new AlertDialog.Builder(this)
+                        .setTitle("Borrar tutorial")
+                        .setMessage("¿Seguro que quieres eliminar «" + (note.title != null && !note.title.isEmpty() ? note.title : "este tutorial") + "»?")
+                        .setPositiveButton("Borrar", (d2, w2) -> {
+                            store.deleteNote(note.id);
+                            refreshPagesList();
+                            Toast.makeText(this, "Tutorial eliminado", Toast.LENGTH_SHORT).show();
+                        })
+                        .setNegativeButton("Cancelar", null)
+                        .show())
+                .setNegativeButton("Cancelar", null)
+                .create();
+        attachStylusKeyboardSupport(dlg, etTitle);
         dlg.show();
     }
 

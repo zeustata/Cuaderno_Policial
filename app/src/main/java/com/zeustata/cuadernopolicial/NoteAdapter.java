@@ -19,6 +19,7 @@ import java.util.List;
 public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteVH> {
     public interface Listener {
         void onNoteSelected(NoteModel note);
+        default void onNoteLongPressed(NoteModel note) {}
     }
 
     private final NotebookStore store;
@@ -86,6 +87,11 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteVH> {
         h.preview.setText(preview.isEmpty() ? "Toca para abrir…" : preview);
 
         h.itemView.setOnClickListener(v -> listener.onNoteSelected(note));
+        h.itemView.setOnLongClickListener(v -> {
+            v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+            listener.onNoteLongPressed(note);
+            return true;
+        });
     }
 
     @Override
