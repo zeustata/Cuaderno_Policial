@@ -465,16 +465,26 @@ public class MainActivity extends AppCompatActivity {
 
         findViewById(R.id.btn_pen_class).setOnClickListener(v -> {
             boolean next = !drawingCanvas.isLaserMode();
+            if (next) studyMode = false;
             drawingCanvas.setLaserMode(next);
             activeToolId = next ? "class" : "blue";
             if (!next) drawingCanvas.setPenTool(Color.parseColor("#38BDF8"), 3.2f, false, "oval");
             updateToolHighlights();
-            Toast.makeText(this, next ? "▶ Modo Clase ON (Puntero láser rojo)" : "Modo Clase OFF", Toast.LENGTH_SHORT).show();
+            if (activePage != null) renderPhotoStrip(activePage.getAllPhotos());
         });
         findViewById(R.id.btn_pen_study).setOnClickListener(v -> {
             studyMode = !studyMode;
+            if (studyMode) drawingCanvas.setLaserMode(false);
             updateToolHighlights();
-            Toast.makeText(this, studyMode ? "👁 Modo Repaso ON (toca los pines ① ② ③ para probar tu memoria)" : "Modo Repaso OFF", Toast.LENGTH_SHORT).show();
+            if (activePage != null) renderPhotoStrip(activePage.getAllPhotos());
+        });
+        findViewById(R.id.btn_exit_presentation).setOnClickListener(v -> {
+            drawingCanvas.setLaserMode(false);
+            studyMode = false;
+            activeToolId = "blue";
+            drawingCanvas.setPenTool(Color.parseColor("#38BDF8"), 3.2f, false, "oval");
+            updateToolHighlights();
+            if (activePage != null) renderPhotoStrip(activePage.getAllPhotos());
         });
         findViewById(R.id.btn_pen_undo).setOnClickListener(v -> drawingCanvas.undo());
 
@@ -837,12 +847,36 @@ public class MainActivity extends AppCompatActivity {
         btnPenPin.setTextColor(color);
         btnPenPin.setBackgroundResource(drawingCanvas.isLaserMode() ? R.drawable.bg_pill_glass : R.drawable.bg_pill_selected);
 
+        boolean inPres = isPresentationMode();
         TextView btnClass = findViewById(R.id.btn_pen_class);
-        btnClass.setBackgroundResource(drawingCanvas.isLaserMode() ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
-        btnClass.setText(drawingCanvas.isLaserMode() ? "🔴 Láser ON" : "▶ Clase");
         TextView btnStudy = findViewById(R.id.btn_pen_study);
-        btnStudy.setBackgroundResource(studyMode ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
-        btnStudy.setText(studyMode ? "👁 Repaso ON" : "👁 Repaso");
+        TextView btnExitPres = findViewById(R.id.btn_exit_presentation);
+        View headerBar = findViewById(R.id.toolbar_editor_header);
+
+        if (inPres) {
+            headerBar.setVisibility(View.GONE);
+            toolbarPen.setVisibility(View.GONE);
+            btnClass.setVisibility(View.GONE);
+            btnStudy.setVisibility(View.GONE);
+            btnExitPres.setVisibility(View.VISIBLE);
+            btnExitPres.setText(drawingCanvas.isLaserMode() ? "✕ Salir de Aula" : "✕ Salir de Estudio");
+            screenEditor.setPadding(dp(4), dp(4), dp(4), dp(4));
+        } else {
+            headerBar.setVisibility(View.VISIBLE);
+            toolbarPen.setVisibility(isPenMode ? View.VISIBLE : View.GONE);
+            btnClass.setVisibility(View.VISIBLE);
+            btnStudy.setVisibility(View.VISIBLE);
+            btnExitPres.setVisibility(View.GONE);
+            btnClass.setBackgroundResource(R.drawable.bg_pill_glass);
+            btnClass.setText("▶ Aula");
+            btnStudy.setBackgroundResource(R.drawable.bg_pill_glass);
+            btnStudy.setText("👁 Estudio");
+            screenEditor.setPadding(dp(12), dp(12), dp(12), dp(12));
+        }
+    }
+
+    private boolean isPresentationMode() {
+        return drawingCanvas.isLaserMode() || studyMode;
     }
 
     private android.widget.Spinner buildPinActionSpinner(int initialTargetSlide) {
@@ -940,12 +974,14 @@ public class MainActivity extends AppCompatActivity {
         int totalPhotos = (activePage != null) ? activePage.getAllPhotos().size() : 0;
         AlertDialog.Builder builder = new AlertDialog.Builder(this)
                 .setTitle("Punto " + pin.number)
-                .setMessage(display)
-                .setNeutralButton("Editar", (d, w) -> showEditPinDialog(pin))
-                .setNegativeButton("Quitar pin", (d, w) -> {
-                    drawingCanvas.removePin(pin);
-                    saveActivePageSilent();
-                });
+                .setMessage(display);
+        if (!isPresentationMode()) {
+            builder.setNeutralButton("Editar", (d, w) -> showEditPinDialog(pin))
+                    .setNegativeButton("Quitar pin", (d, w) -> {
+                        drawingCanvas.removePin(pin);
+                        saveActivePageSilent();
+                    });
+        }
         if (pin.targetSlide >= 0 && pin.targetSlide < totalPhotos) {
             final int destSlide = pin.targetSlide;
             builder.setPositiveButton("➡ Ir a página " + (destSlide + 1), (d, w) -> {
@@ -1378,6 +1414,8 @@ public class MainActivity extends AppCompatActivity {
             });
             containerPhotoTabs.addView(tab);
         }
+        if (isPresentationMode()) return;
+
         TextView addMore = new TextView(this);
         addMore.setText("+ Página");
         addMore.setTextSize(11.5f);

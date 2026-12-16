@@ -264,6 +264,7 @@
 
         <!-- Barra superior ultra clara -->
         <LinearLayout
+            android:id="@+id/toolbar_editor_header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
@@ -390,14 +391,23 @@
             <TextView
                 android:id="@+id/btn_pen_class"
                 style="@style/QuickToolButton"
-                android:text="▶ Clase"
+                android:text="▶ Aula"
                 android:textColor="#EF4444" />
 
             <TextView
                 android:id="@+id/btn_pen_study"
                 style="@style/QuickToolButton"
-                android:text="👁 Repaso"
+                android:text="👁 Estudio"
                 android:textColor="#A78BFA" />
+
+            <TextView
+                android:id="@+id/btn_exit_presentation"
+                style="@style/QuickToolButton"
+                android:background="@drawable/bg_pill_selected"
+                android:text="✕ Salir de Aula"
+                android:textColor="#FACC15"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Barra de herramientas del lápiz (visible en modo Lápiz) -->
