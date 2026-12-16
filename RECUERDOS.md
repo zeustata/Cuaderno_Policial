@@ -2,6 +2,10 @@
 
 > **Regla específica de proyecto (2026-12-16):** Proyecto de uso exclusivo de Lendo (igual que `identificacion` y `Calendario_Turnos`): tras compilar y pasar tests con éxito, se puede subir directamente a GitHub OTA y enviar APK a Telegram sin espera intermedia.
 
+## Hito v1.5.9 (build 29 · 2026-12-16) — Página en Blanco Real 16:9 (`1920×1080`)
+- **Hoja blanca panorámica (`MainActivity.java`):** la opción `⬜ Página en blanco (16:9)` genera un lienzo blanco puro `#FFFFFF` en formato `16:9` (`1920×1080`) con zoom reseteado, pines y trazos independientes.
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.5.9.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
+
 ## Hito v1.5.8 (build 28 · 2026-12-16) — «+ Nueva página» (En blanco / Galería / Cámara) + Confirmación al Guardar
 - **Selector completo de nueva página (`activity_main.xml`, `MainActivity.showPhotoSourceDialog`):** el botón superior pasa a `+ Nueva página` y ofrece `⬜ Página en blanco (cuadrícula)` (`__BLANK__` con sus propios trazos y pines independientes), `🖼 Elegir foto de la galería` y `📷 Hacer foto con la cámara`.
 - **Confirmación al guardar (`MainActivity.java`):** pulsar `Guardar` ahora abre un diálogo de confirmación (`¿Quieres guardar los cambios de este tutorial?`) antes de guardar.

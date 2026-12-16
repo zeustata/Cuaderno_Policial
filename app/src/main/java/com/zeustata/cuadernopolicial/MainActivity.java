@@ -1250,7 +1250,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void showPhotoSourceDialog() {
         String[] options = new String[]{
-                "⬜ Página en blanco (cuadrícula)",
+                "⬜ Página en blanco (16:9)",
                 "🖼 Elegir foto de la galería",
                 "📷 Hacer foto con la cámara"
         };
@@ -1339,7 +1339,9 @@ public class MainActivity extends AppCompatActivity {
         drawingCanvas.importPinsJson(activePage.getPinsForSlide(activePhotoIndex));
         String currentSlideFile = photos.get(activePhotoIndex);
         if ("__BLANK__".equals(currentSlideFile)) {
-            drawingCanvas.setBackgroundPhoto(null);
+            Bitmap whiteSheet = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888);
+            whiteSheet.eraseColor(Color.WHITE);
+            drawingCanvas.setBackgroundPhoto(whiteSheet);
             drawingCanvas.resetZoom();
             btnPageRemovePhoto.setVisibility(View.GONE);
         } else {

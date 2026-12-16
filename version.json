@@ -1,6 +1,6 @@
 {
-  "versionCode": 28,
-  "versionName": "1.5.8",
+  "versionCode": 29,
+  "versionName": "1.5.9",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.5.8: Botón «+ Nueva página» con 3 opciones (En blanco / Galería / Cámara) y diálogo de confirmación al pulsar Guardar tutorial."
+  "notes": "Versión 1.5.9: «Página en blanco (16:9)» ahora abre una hoja blanca real en formato panorámico 16:9 (1920x1080) lista para dibujar, señalar y añadir pines."
 }
