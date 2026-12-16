@@ -1,6 +1,6 @@
 {
-  "versionCode": 32,
-  "versionName": "1.6.2",
+  "versionCode": 33,
+  "versionName": "1.6.3",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.6.2: El archivo .zip exportado/compartido ya incluye automáticamente dentro el Visor_Aula_CuadernoPolicial.html y la guía sencilla LEEME_COMO_ABRIR.txt."
+  "notes": "Versión 1.6.3: «🖥️ Enviar Visor de Aula (1 archivo .html)» genera un único archivo CuadernoPolicial_Aula.html con todas tus libretas y fotos dentro. Doble clic en Windows y abre directo sin descomprimir ni buscar ningún .zip."
 }

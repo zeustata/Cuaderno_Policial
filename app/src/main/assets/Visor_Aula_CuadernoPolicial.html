@@ -196,6 +196,7 @@
   </div>
 </div>
 
+<!--__EMBEDDED_PAYLOAD__-->
 <script>
 // === ESTADO GLOBAL ===
 let db = { areas: [], notes: [] };
@@ -653,6 +654,20 @@ window.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') stepSlide(-1);
   if (e.key === 'Escape') closeModal();
 });
+
+// === CARGA AUTOMÁTICA SI VIENE INCRUSTADO DESDE LA TABLET ===
+(async function bootEmbedded() {
+  if (!window.__EMBEDDED_DB__) return;
+  db = window.__EMBEDDED_DB__;
+  const imgs = window.__EMBEDDED_IMAGES__ || {};
+  for (const [fname, dataUrl] of Object.entries(imgs)) {
+    const img = new Image();
+    await new Promise(res => { img.onload = res; img.onerror = res; img.src = dataUrl; });
+    imageMap.set(fname, img);
+  }
+  renderNotebooks();
+  showScreen('screenNotebooks');
+})();
 </script>
 </body>
 </html>

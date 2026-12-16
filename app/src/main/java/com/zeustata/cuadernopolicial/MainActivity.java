@@ -1746,7 +1746,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void showOptionsMenu(View anchor) {
         PopupMenu popup = new PopupMenu(this, anchor);
-        popup.getMenu().add(0, 6, 0, "🖥️ Enviar al Visor de Aula (.zip · Compartir)");
+        popup.getMenu().add(0, 6, 0, "🖥️ Enviar Visor de Aula (1 archivo .html)");
         popup.getMenu().add(0, 1, 1, "💾 Guardar copia local (.zip con fotos)");
         popup.getMenu().add(0, 2, 2, "Restaurar copia local (.zip / .json)");
         popup.getMenu().add(0, 3, 3, prefs.isFlagSecureEnabled()
@@ -1794,25 +1794,54 @@ public class MainActivity extends AppCompatActivity {
 
     private void shareBackupZipDirectly() {
         try {
+            byte[] templateBytes = loadVisorHtmlAsset();
+            if (templateBytes == null) {
+                Toast.makeText(this, "No se encontró la plantilla del Visor de Aula", Toast.LENGTH_LONG).show();
+                return;
+            }
+            String template = new String(templateBytes, StandardCharsets.UTF_8);
+            String dbJson = store.exportBackupJson().replace("</", "<\\/");
+
+            StringBuilder imgJson = new StringBuilder("{");
+            File imgDir = getPageImagesDir();
+            boolean firstImg = true;
+            if (imgDir != null && imgDir.exists() && imgDir.isDirectory()) {
+                File[] files = imgDir.listFiles();
+                if (files != null) {
+                    for (File f : files) {
+                        if (!f.isFile()) continue;
+                        byte[] data = java.nio.file.Files.readAllBytes(f.toPath());
+                        String b64 = android.util.Base64.encodeToString(data, android.util.Base64.NO_WRAP);
+                        String low = f.getName().toLowerCase(java.util.Locale.ROOT);
+                        String mime = low.endsWith(".png") ? "image/png" : "image/jpeg";
+                        if (!firstImg) imgJson.append(',');
+                        firstImg = false;
+                        imgJson.append(org.json.JSONObject.quote(f.getName()))
+                                .append(":\"data:").append(mime).append(";base64,").append(b64).append('"');
+                    }
+                }
+            }
+            imgJson.append('}');
+
+            String payload = "<script>window.__EMBEDDED_DB__=" + dbJson
+                    + ";window.__EMBEDDED_IMAGES__=" + imgJson + ";</script>";
+            String finalHtml = template.replace("<!--__EMBEDDED_PAYLOAD__-->", payload);
+
             File dir = new File(getCacheDir(), "exports");
             if (!dir.exists()) dir.mkdirs();
-            File out = new File(dir, "CuadernoPolicial_Backup.zip");
+            File out = new File(dir, "CuadernoPolicial_Aula.html");
             try (FileOutputStream fos = new FileOutputStream(out)) {
-                boolean ok = store.exportFullBackupZip(fos, getPageImagesDir(), loadVisorHtmlAsset());
-                if (!ok) {
-                    Toast.makeText(this, "No se pudo generar la copia .zip", Toast.LENGTH_LONG).show();
-                    return;
-                }
+                fos.write(finalHtml.getBytes(StandardCharsets.UTF_8));
             }
             Uri uri = FileProvider.getUriForFile(this, BuildConfig.APPLICATION_ID + ".fileprovider", out);
             Intent share = new Intent(Intent.ACTION_SEND);
-            share.setType("application/zip");
+            share.setType("text/html");
             share.putExtra(Intent.EXTRA_STREAM, uri);
-            share.putExtra(Intent.EXTRA_SUBJECT, "Cuaderno Policial · Copia para Visor de Aula");
+            share.putExtra(Intent.EXTRA_SUBJECT, "Cuaderno Policial · Visor de Aula (doble clic para abrir)");
             share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivity(Intent.createChooser(share, "Enviar copia al Visor de Aula…"));
+            startActivity(Intent.createChooser(share, "Enviar Visor de Aula (.html)…"));
         } catch (Exception e) {
-            Toast.makeText(this, "Error al compartir copia: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Error al generar Visor de Aula: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
