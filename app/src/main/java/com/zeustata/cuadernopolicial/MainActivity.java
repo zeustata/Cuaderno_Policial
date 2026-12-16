@@ -210,7 +210,7 @@ public class MainActivity extends AppCompatActivity {
                         Uri uri = result.getData().getData();
                         if (uri != null) {
                             try (OutputStream os = getContentResolver().openOutputStream(uri)) {
-                                if (os != null && store.exportFullBackupZip(os, getPageImagesDir())) {
+                                if (os != null && store.exportFullBackupZip(os, getPageImagesDir(), loadVisorHtmlAsset())) {
                                     Toast.makeText(this, "Copia completa (.zip con fotos) guardada en local", Toast.LENGTH_LONG).show();
                                 } else {
                                     Toast.makeText(this, "Error al guardar copia", Toast.LENGTH_LONG).show();
@@ -1798,7 +1798,7 @@ public class MainActivity extends AppCompatActivity {
             if (!dir.exists()) dir.mkdirs();
             File out = new File(dir, "CuadernoPolicial_Backup.zip");
             try (FileOutputStream fos = new FileOutputStream(out)) {
-                boolean ok = store.exportFullBackupZip(fos, getPageImagesDir());
+                boolean ok = store.exportFullBackupZip(fos, getPageImagesDir(), loadVisorHtmlAsset());
                 if (!ok) {
                     Toast.makeText(this, "No se pudo generar la copia .zip", Toast.LENGTH_LONG).show();
                     return;
@@ -1813,6 +1813,20 @@ public class MainActivity extends AppCompatActivity {
             startActivity(Intent.createChooser(share, "Enviar copia al Visor de Aula…"));
         } catch (Exception e) {
             Toast.makeText(this, "Error al compartir copia: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private byte[] loadVisorHtmlAsset() {
+        try (InputStream is = getAssets().open("Visor_Aula_CuadernoPolicial.html")) {
+            java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int len;
+            while ((len = is.read(buf)) > 0) {
+                baos.write(buf, 0, len);
+            }
+            return baos.toByteArray();
+        } catch (Exception e) {
+            return null;
         }
     }
 

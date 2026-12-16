@@ -145,10 +145,45 @@ public class NotebookStore {
      * Exporta copia completa local (.zip): JSON de libretas/apuntes/pines/trazos + TODAS las fotos.
      */
     public synchronized boolean exportFullBackupZip(OutputStream out, File imagesDir) {
+        return exportFullBackupZip(out, imagesDir, null);
+    }
+
+    /**
+     * Exporta copia completa local (.zip) incluyendo opcionalmente el Visor de Aula Windows (.html)
+     * y una guía sencilla LEEME_COMO_ABRIR.txt para cualquier compañero.
+     */
+    public synchronized boolean exportFullBackupZip(OutputStream out, File imagesDir, byte[] visorHtmlBytes) {
         try (ZipOutputStream zos = new ZipOutputStream(out)) {
             zos.putNextEntry(new ZipEntry("cuaderno_policial_v1.json"));
             zos.write(exportBackupJson().getBytes(StandardCharsets.UTF_8));
             zos.closeEntry();
+
+            if (visorHtmlBytes != null && visorHtmlBytes.length > 0) {
+                zos.putNextEntry(new ZipEntry("Visor_Aula_CuadernoPolicial.html"));
+                zos.write(visorHtmlBytes);
+                zos.closeEntry();
+
+                String readme = "====================================================\r\n"
+                        + "  CUADERNO POLICIAL - COMO ABRIR EN WINDOWS (AULA)\r\n"
+                        + "====================================================\r\n\r\n"
+                        + "No necesitas instalar ningun programa ni tener internet.\r\n\r\n"
+                        + "PASO 1:\r\n"
+                        + "  Saca (extrae o arrastra) el archivo 'Visor_Aula_CuadernoPolicial.html'\r\n"
+                        + "  de este ZIP al Escritorio o a una carpeta del ordenador.\r\n\r\n"
+                        + "PASO 2:\r\n"
+                        + "  Haz doble clic en 'Visor_Aula_CuadernoPolicial.html'.\r\n"
+                        + "  Se abrira automaticamente en Chrome o Edge.\r\n\r\n"
+                        + "PASO 3:\r\n"
+                        + "  Pulsa 'Elegir archivo .zip' (o arrastra este mismo archivo\r\n"
+                        + "  CuadernoPolicial_Backup.zip encima de la pantalla).\r\n\r\n"
+                        + "LISTO:\r\n"
+                        + "  - Pulsa 'Pantalla completa' (o F11) para proyectar en el aula.\r\n"
+                        + "  - Toca los pines numerados (1) (2) (3) para ver las explicaciones.\r\n"
+                        + "  - Usa 'Laser' para senalar con el dedo en la pantalla tactil.\r\n";
+                zos.putNextEntry(new ZipEntry("LEEME_COMO_ABRIR.txt"));
+                zos.write(readme.getBytes(StandardCharsets.UTF_8));
+                zos.closeEntry();
+            }
 
             if (imagesDir != null && imagesDir.exists() && imagesDir.isDirectory()) {
                 File[] files = imagesDir.listFiles();

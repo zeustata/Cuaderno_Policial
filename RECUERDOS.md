@@ -2,6 +2,10 @@
 
 > **Regla específica de proyecto (2026-12-16):** Proyecto de uso exclusivo de Lendo (igual que `identificacion` y `Calendario_Turnos`): tras compilar y pasar tests con éxito, se puede subir directamente a GitHub OTA y enviar APK a Telegram sin espera intermedia.
 
+## Hito v1.6.2 (build 32 · 2026-12-16) — Pack Todo-en-Uno en el .ZIP (Visor de Aula + LEEME)
+- **Visor y guía incluidos en cada copia (`app/src/main/assets/Visor_Aula_CuadernoPolicial.html`, `NotebookStore.java`, `MainActivity.java`):** cada vez que se guarda o comparte `CuadernoPolicial_Backup.zip`, se incluyen automáticamente dentro `Visor_Aula_CuadernoPolicial.html` y `LEEME_COMO_ABRIR.txt` con instrucciones paso a paso para cualquier compañero sin conocimientos informáticos.
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.6.2.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
+
 ## Hito v1.6.1 (build 31 · 2026-12-16) — Envío Directo del .ZIP al Visor de Aula (1 Toque)
 - **Compartir directo (`MainActivity.shareBackupZipDirectly`):** nueva opción **`🖥️ Enviar al Visor de Aula (.zip · Compartir)`** en el menú `⋮` que empaqueta `CuadernoPolicial_Backup.zip` y abre directamente el selector de compartir de Android (Telegram, correo, etc.) en 1 toque.
 - **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.6.1.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.

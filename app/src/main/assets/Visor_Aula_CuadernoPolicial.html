@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuaderno Policial · Visor de Aula (Windows)</title>
+<style>
+  :root {
+    --bg: #080D18;
+    --panel: #0D1526;
+    --card: #111C33;
+    --border: #263B59;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --sky: #38BDF8;
+    --gold: #FACC15;
+    --emerald: #10B981;
+    --red: #EF4444;
+    --purple: #A78BFA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body { width: 100%; height: 100%; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; overflow: hidden; }
+  .screen { display: none; width: 100%; height: 100%; flex-direction: column; }
+  .screen.active { display: flex; }
+
+  /* Header */
+  .topbar {
+    display: flex; align-items: center; gap: 10px; padding: 12px 18px;
+    background: rgba(13, 21, 38, 0.94); border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .brand { font-size: 18px; font-weight: 800; letter-spacing: 0.4px; color: var(--gold); display: flex; align-items: center; gap: 8px; }
+  .spacer { flex: 1; }
+  .btn {
+    background: #16233D; color: var(--text); border: 1px solid var(--border);
+    padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: transform .08s, border-color .15s, background .15s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--sky); background: #1C2D4E; }
+  .btn:active { transform: scale(0.96); }
+  .btn.gold { background: linear-gradient(135deg, #D97706, #F59E0B); color: #080D18; border-color: var(--gold); }
+  .btn.active-laser { background: rgba(239,68,68,.2); border-color: var(--red); color: #FCA5A5; }
+  .btn.active-study { background: rgba(167,139,250,.2); border-color: var(--purple); color: #DDD6FE; }
+  .btn.active-page { background: rgba(56,189,248,.18); border-color: var(--sky); color: var(--sky); }
+
+  /* Dropzone / Welcome */
+  .welcome-wrap {
+    flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  .dropzone {
+    width: 100%; max-width: 680px; padding: 48px 36px; text-align: center;
+    background: var(--panel); border: 2px dashed #33527A; border-radius: 26px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55); cursor: pointer; transition: all .2s;
+  }
+  .dropzone.drag { border-color: var(--gold); background: #13203A; transform: scale(1.01); }
+  .dropzone h1 { font-size: 28px; margin-bottom: 10px; color: var(--text); }
+  .dropzone p { font-size: 16px; color: var(--muted); line-height: 1.5; margin-bottom: 24px; }
+  .dropzone .big-icon { font-size: 56px; margin-bottom: 14px; }
+  .hint-pills { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+  .hint-pill { background: #111C33; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: 13px; }
+
+  /* Grid of Libretas & Tutoriales */
+  .content-scroll { flex: 1; overflow-y: auto; padding: 22px 26px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 20px; cursor: pointer; position: relative; overflow: hidden;
+    transition: transform .12s, border-color .15s;
+  }
+  .card:hover { border-color: var(--sky); transform: translateY(-2px); }
+  .card .spine { position: absolute; left: 0; top: 0; bottom: 0; width: 7px; }
+  .card h3 { font-size: 19px; margin-left: 8px; margin-bottom: 6px; }
+  .card .sub { font-size: 14px; color: var(--muted); margin-left: 8px; margin-bottom: 12px; }
+  .card .badge { font-size: 13px; font-weight: 700; margin-left: 8px; }
+
+  /* Viewer Canvas Stage */
+  .stage-wrap {
+    flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, #0F1A30 0%, #060A13 100%);
+    touch-action: none;
+  }
+  #aulaCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  .nav-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 58px; height: 96px; border-radius: 18px;
+    background: rgba(13,21,38,.78); border: 1px solid var(--border);
+    color: var(--text); font-size: 30px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(8px); z-index: 5;
+  }
+  .nav-arrow:hover { border-color: var(--gold); color: var(--gold); }
+  .nav-arrow.left { left: 14px; }
+  .nav-arrow.right { right: 14px; }
+  .nav-arrow.hidden { display: none; }
+
+  .pages-strip {
+    display: flex; align-items: center; gap: 8px; padding: 8px 18px;
+    background: rgba(13,21,38,.92); border-top: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  /* Modal (Dark-Glass Rounded) */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(4, 8, 16, 0.72);
+    backdrop-filter: blur(6px); z-index: 50; align-items: center; justify-content: center; padding: 24px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 640px; background: #0D1526; border: 1.5px solid #2C4366;
+    border-radius: 24px; padding: 28px 30px; box-shadow: 0 28px 70px rgba(0,0,0,.7);
+  }
+  .modal-title { font-size: 24px; font-weight: 800; color: var(--gold); margin-bottom: 14px; }
+  .modal-body { font-size: 20px; line-height: 1.55; color: var(--text); white-space: pre-wrap; max-height: 55vh; overflow-y: auto; margin-bottom: 24px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<input type="file" id="fileInput" accept=".zip,.json" style="display:none">
+
+<!-- PANTALLA 1: CARGAR BACKUP -->
+<div id="screenWelcome" class="screen active">
+  <div class="topbar">
+    <div class="brand">🛡️ Cuaderno Policial · Visor de Aula (Windows)</div>
+    <div class="spacer"></div>
+    <button class="btn" onclick="toggleFullscreen()">⛶ Pantalla completa (F11)</button>
+  </div>
+  <div class="welcome-wrap">
+    <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
+      <div class="big-icon">📂</div>
+      <h1>Carga tu copia de Cuaderno Policial</h1>
+      <p>Arrastra aquí tu archivo <strong>CuadernoPolicial_Backup.zip</strong> exportado desde la tablet, o toca este recuadro para elegirlo.</p>
+      <button class="btn gold" type="button">📁 Elegir archivo .zip</button>
+      <div class="hint-pills">
+        <span class="hint-pill">100 % sin internet</span>
+        <span class="hint-pill">Pantalla táctil de aula</span>
+        <span class="hint-pill">Pines interactivos solo lectura</span>
+        <span class="hint-pill">Puntero láser rojo</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PANTALLA 2: LIBRETAS -->
+<div id="screenNotebooks" class="screen">
+  <div class="topbar">
+    <div class="brand">🛡️ Libretas</div>
+    <div class="spacer"></div>
+    <button class="btn" onclick="document.getElementById('fileInput').click()">📂 Cargar otro .zip</button>
+    <button class="btn" onclick="toggleFullscreen()">⛶ Pantalla completa</button>
+  </div>
+  <div class="content-scroll">
+    <div id="notebooksGrid" class="grid"></div>
+  </div>
+</div>
+
+<!-- PANTALLA 3: TUTORIALES DE UNA LIBRETA -->
+<div id="screenTutorials" class="screen">
+  <div class="topbar">
+    <button class="btn" onclick="showScreen('screenNotebooks')">← Libretas</button>
+    <div id="tutorialsTitle" class="brand"></div>
+    <div class="spacer"></div>
+    <button class="btn" onclick="toggleFullscreen()">⛶ Pantalla completa</button>
+  </div>
+  <div class="content-scroll">
+    <div id="tutorialsGrid" class="grid"></div>
+  </div>
+</div>
+
+<!-- PANTALLA 4: VISOR DE AULA (PANTALLA COMPLETA) -->
+<div id="screenViewer" class="screen">
+  <div class="topbar">
+    <button class="btn" onclick="showScreen('screenTutorials')">← Tutoriales</button>
+    <div id="viewerTitle" class="brand" style="color:var(--text);font-size:16px;"></div>
+    <div class="spacer"></div>
+    <button id="btnLaser" class="btn" onclick="toggleLaser()">🔴 Láser</button>
+    <button id="btnStudy" class="btn" onclick="toggleStudy()">👁 Estudio</button>
+    <button class="btn" onclick="showNotesModal()">📖 Notas</button>
+    <button class="btn" onclick="toggleFullscreen()">⛶ Pantalla completa</button>
+  </div>
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="aulaCanvas"></canvas>
+    <button id="btnPrevSlide" class="nav-arrow left" onclick="stepSlide(-1)">◀</button>
+    <button id="btnNextSlide" class="nav-arrow right" onclick="stepSlide(1)">▶</button>
+  </div>
+  <div id="pagesStrip" class="pages-strip"></div>
+</div>
+
+<!-- MODAL SOLO LECTURA -->
+<div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div id="modalTitle" class="modal-title"></div>
+    <div id="modalBody" class="modal-body"></div>
+    <div id="modalActions" class="modal-actions"></div>
+  </div>
+</div>
+
+<script>
+// === ESTADO GLOBAL ===
+let db = { areas: [], notes: [] };
+let imageMap = new Map(); // fileName -> HTMLImageElement
+let activeArea = null;
+let activeNote = null;
+let activeSlideIdx = 0;
+let laserMode = false;
+let studyMode = false;
+
+// Puntero láser (estela roja 1.8s)
+let laserTrail = [];
+let laserActive = false;
+
+const canvas = document.getElementById('aulaCanvas');
+const ctx = canvas.getContext('2d');
+let contentRect = { x: 0, y: 0, w: 1, h: 1 };
+
+// === LECTOR ZIP NATIVO 100% OFFLINE (sin librerías externas) ===
+async function readZipFile(file) {
+  const buf = await file.arrayBuffer();
+  const view = new DataView(buf);
+  const bytes = new Uint8Array(buf);
+  // Buscar End of Central Directory (0x06054b50)
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('Archivo ZIP no válido');
+  const cdSize = view.getUint32(eocd + 12, true);
+  const cdOffset = view.getUint32(eocd + 16, true);
+  const entries = new Map();
+  let ptr = cdOffset;
+  const dec = new TextDecoder('utf-8');
+  while (ptr < cdOffset + cdSize) {
+    if (view.getUint32(ptr, true) !== 0x02014b50) break;
+    const method = view.getUint16(ptr + 10, true);
+    const compSize = view.getUint32(ptr + 20, true);
+    const nameLen = view.getUint16(ptr + 28, true);
+    const extraLen = view.getUint16(ptr + 30, true);
+    const commentLen = view.getUint16(ptr + 32, true);
+    const localOffset = view.getUint32(ptr + 42, true);
+    const name = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+    ptr += 46 + nameLen + extraLen + commentLen;
+
+    const lNameLen = view.getUint16(localOffset + 26, true);
+    const lExtraLen = view.getUint16(localOffset + 28, true);
+    const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+    const raw = bytes.subarray(dataStart, dataStart + compSize);
+    let outBytes;
+    if (method === 0) {
+      outBytes = raw;
+    } else if (method === 8) {
+      const ds = new DecompressionStream('deflate-raw');
+      const stream = new Blob([raw]).stream().pipeThrough(ds);
+      outBytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    } else {
+      continue;
+    }
+    entries.set(name, outBytes);
+  }
+  return entries;
+}
+
+async function handleFile(file) {
+  try {
+    imageMap.clear();
+    if (file.name.toLowerCase().endsWith('.json')) {
+      db = JSON.parse(await file.text());
+    } else {
+      const entries = await readZipFile(file);
+      let jsonBytes = entries.get('backup.json') || entries.get('cuaderno_policial_v1.json');
+      if (!jsonBytes) {
+        for (const [k, v] of entries.entries()) {
+          if (k.endsWith('.json')) { jsonBytes = v; break; }
+        }
+      }
+      if (!jsonBytes) throw new Error('No se encontró backup.json dentro del ZIP');
+      db = JSON.parse(new TextDecoder('utf-8').decode(jsonBytes));
+      for (const [k, v] of entries.entries()) {
+        if (k.startsWith('page_images/') && v.length > 0) {
+          const fname = k.substring('page_images/'.length);
+          const url = URL.createObjectURL(new Blob([v]));
+          const img = new Image();
+          await new Promise(res => { img.onload = res; img.onerror = res; img.src = url; });
+          imageMap.set(fname, img);
+        }
+      }
+    }
+    renderNotebooks();
+    showScreen('screenNotebooks');
+  } catch (err) {
+    alert('Error al abrir la copia: ' + err.message);
+  }
+}
+
+document.getElementById('fileInput').addEventListener('change', e => {
+  if (e.target.files[0]) handleFile(e.target.files[0]);
+  e.target.value = '';
+});
+const dz = document.getElementById('dropzone');
+['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+dz.addEventListener('drop', e => { if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+// === NAVEGACIÓN ===
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'screenViewer') resizeCanvas();
+}
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+
+function renderNotebooks() {
+  const grid = document.getElementById('notebooksGrid');
+  grid.innerHTML = '';
+  const areas = db.areas || [];
+  if (!areas.length) {
+    grid.innerHTML = '<p style="color:var(--muted);font-size:18px;">No hay libretas en esta copia.</p>';
+    return;
+  }
+  areas.forEach(a => {
+    const count = (db.notes || []).filter(n => n.areaId === a.id).length;
+    const card = document.createElement('div');
+    card.className = 'card';
+    const color = a.colorHex || '#38BDF8';
+    card.innerHTML = `
+      <div class="spine" style="background:${color}"></div>
+      <h3>${escapeHtml(a.name || 'Libreta')}</h3>
+      <div class="sub">${escapeHtml(a.subtitle || 'Libreta de apuntes')}</div>
+      <div class="badge" style="color:${color}">${count === 1 ? '1 tutorial' : count + ' tutoriales'}</div>
+    `;
+    card.onclick = () => { activeArea = a; renderTutorials(); showScreen('screenTutorials'); };
+    grid.appendChild(card);
+  });
+}
+
+function renderTutorials() {
+  document.getElementById('tutorialsTitle').textContent = '📘 ' + (activeArea?.name || 'Tutoriales');
+  const grid = document.getElementById('tutorialsGrid');
+  grid.innerHTML = '';
+  const notes = (db.notes || []).filter(n => n.areaId === activeArea.id);
+  if (!notes.length) {
+    grid.innerHTML = '<p style="color:var(--muted);font-size:18px;">Esta libreta no tiene tutoriales.</p>';
+    return;
+  }
+  notes.forEach(n => {
+    const pages = getNotePages(n);
+    const card = document.createElement('div');
+    card.className = 'card';
+    const color = activeArea.colorHex || '#38BDF8';
+    card.innerHTML = `
+      <div class="spine" style="background:${color}"></div>
+      <h3>${escapeHtml(n.title || 'Tutorial sin título')}</h3>
+      <div class="sub">${pages.length === 1 ? '1 página' : pages.length + ' páginas'}</div>
+    `;
+    card.onclick = () => openTutorial(n);
+    grid.appendChild(card);
+  });
+}
+
+function getNotePages(n) {
+  if (Array.isArray(n.photoFiles) && n.photoFiles.length) return n.photoFiles;
+  if (n.imageFileName) return [n.imageFileName];
+  return ['__BLANK__'];
+}
+function getSlideStrokes(n, idx) {
+  let raw = '[]';
+  if (Array.isArray(n.slideStrokes) && idx < n.slideStrokes.length) raw = n.slideStrokes[idx];
+  else if (idx === 0 && n.strokesJson) raw = n.strokesJson;
+  try { return JSON.parse(raw || '[]'); } catch { return []; }
+}
+function getSlidePins(n, idx) {
+  let raw = '[]';
+  if (Array.isArray(n.slidePins) && idx < n.slidePins.length) raw = n.slidePins[idx];
+  else if (idx === 0 && n.pinsJson) raw = n.pinsJson;
+  try { return JSON.parse(raw || '[]'); } catch { return []; }
+}
+
+function openTutorial(note) {
+  activeNote = note;
+  activeSlideIdx = 0;
+  laserMode = false;
+  studyMode = false;
+  updateModeButtons();
+  document.getElementById('viewerTitle').textContent = note.title || 'Tutorial';
+  showScreen('screenViewer');
+  renderPagesStrip();
+  drawStage();
+}
+
+function renderPagesStrip() {
+  const strip = document.getElementById('pagesStrip');
+  strip.innerHTML = '';
+  const pages = getNotePages(activeNote);
+  pages.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'btn' + (i === activeSlideIdx ? ' active-page' : '');
+    b.textContent = '📄 Pág. ' + (i + 1);
+    b.onclick = () => { activeSlideIdx = i; renderPagesStrip(); drawStage(); };
+    strip.appendChild(b);
+  });
+  document.getElementById('btnPrevSlide').classList.toggle('hidden', pages.length <= 1 || activeSlideIdx === 0);
+  document.getElementById('btnNextSlide').classList.toggle('hidden', pages.length <= 1 || activeSlideIdx >= pages.length - 1);
+}
+
+function stepSlide(delta) {
+  const pages = getNotePages(activeNote);
+  const next = activeSlideIdx + delta;
+  if (next >= 0 && next < pages.length) {
+    activeSlideIdx = next;
+    renderPagesStrip();
+    drawStage();
+  }
+}
+
+function toggleLaser() {
+  laserMode = !laserMode;
+  if (laserMode) studyMode = false;
+  updateModeButtons();
+}
+function toggleStudy() {
+  studyMode = !studyMode;
+  if (studyMode) laserMode = false;
+  updateModeButtons();
+}
+function updateModeButtons() {
+  const bl = document.getElementById('btnLaser');
+  const bs = document.getElementById('btnStudy');
+  bl.classList.toggle('active-laser', laserMode);
+  bl.textContent = laserMode ? '🔴 Láser ON' : '🔴 Láser';
+  bs.classList.toggle('active-study', studyMode);
+  bs.textContent = studyMode ? '👁 Estudio ON' : '👁 Estudio';
+}
+
+// === RENDERIZADO DEL LIENZO ===
+function resizeCanvas() {
+  const wrap = document.getElementById('stageWrap');
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, wrap.clientWidth * dpr);
+  canvas.height = Math.max(1, wrap.clientHeight * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawStage();
+}
+window.addEventListener('resize', resizeCanvas);
+
+function argbToCss(colorInt, alphaOverride) {
+  const a = alphaOverride !== undefined ? alphaOverride : (((colorInt >>> 24) & 255) / 255);
+  const r = (colorInt >>> 16) & 255;
+  const g = (colorInt >>> 8) & 255;
+  const b = colorInt & 255;
+  return `rgba(${r},${g},${b},${a.toFixed(3)})`;
+}
+
+function drawStage() {
+  if (!activeNote) return;
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  ctx.clearRect(0, 0, W, H);
+  const pages = getNotePages(activeNote);
+  const fname = pages[activeSlideIdx] || '__BLANK__';
+  const pad = 16;
+
+  let imgW = 1920, imgH = 1080, img = null;
+  if (fname !== '__BLANK__' && imageMap.has(fname)) {
+    img = imageMap.get(fname);
+    if (img.naturalWidth > 0) { imgW = img.naturalWidth; imgH = img.naturalHeight; }
+  }
+  const scale = Math.min((W - pad * 2) / imgW, (H - pad * 2) / imgH);
+  const rw = imgW * scale, rh = imgH * scale;
+  const rx = (W - rw) / 2, ry = (H - rh) / 2;
+  contentRect = { x: rx, y: ry, w: rw, h: rh };
+
+  // Fondo (hoja blanca 16:9 o foto)
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.55)';
+  ctx.shadowBlur = 24;
+  if (img) {
+    ctx.drawImage(img, rx, ry, rw, rh);
+  } else {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(rx, ry, rw, rh);
+  }
+  ctx.restore();
+
+  // Trazos y formas
+  const strokes = getSlideStrokes(activeNote, activeSlideIdx);
+  strokes.forEach(s => {
+    const pts = s.p || [];
+    if (pts.length < 2) return;
+    const shape = s.s || 'free';
+    const x1 = rx + pts[0] * rw, y1 = ry + pts[1] * rh;
+    const x2 = rx + pts[pts.length - 2] * rw, y2 = ry + pts[pts.length - 1] * rh;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const lw = Math.max(2, (s.w || 3.2) * (rw / 900));
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = argbToCss(s.c ?? -13058568, s.h ? 0.35 : 1);
+    if (shape === 'censor') {
+      ctx.fillStyle = '#090D16';
+      ctx.fillRect(Math.min(x1,x2), Math.min(y1,y2), Math.abs(x2-x1), Math.abs(y2-y1));
+    } else if (shape === 'rect') {
+      ctx.strokeRect(Math.min(x1,x2), Math.min(y1,y2), Math.abs(x2-x1), Math.abs(y2-y1));
+    } else if (shape === 'oval') {
+      ctx.beginPath();
+      ctx.ellipse((x1+x2)/2, (y1+y2)/2, Math.abs(x2-x1)/2, Math.abs(y2-y1)/2, 0, 0, Math.PI*2);
+      ctx.stroke();
+    } else if (shape === 'triangle') {
+      ctx.beginPath();
+      ctx.moveTo((x1+x2)/2, Math.min(y1,y2));
+      ctx.lineTo(Math.min(x1,x2), Math.max(y1,y2));
+      ctx.lineTo(Math.max(x1,x2), Math.max(y1,y2));
+      ctx.closePath();
+      ctx.stroke();
+    } else if (shape === 'arrow') {
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      const ang = Math.atan2(y2 - y1, x2 - x1), head = Math.max(14, lw * 4.2);
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(ang - 0.45), y2 - head * Math.sin(ang - 0.45));
+      ctx.lineTo(x2 - head * Math.cos(ang + 0.45), y2 - head * Math.sin(ang + 0.45));
+      ctx.closePath(); ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      for (let i = 2; i < pts.length; i += 2) ctx.lineTo(rx + pts[i]*rw, ry + pts[i+1]*rh);
+      ctx.stroke();
+    }
+    ctx.restore();
+  });
+
+  // Pines numerados ① ② ③
+  const pins = getSlidePins(activeNote, activeSlideIdx);
+  const pinR = Math.max(16, Math.min(24, rw * 0.022));
+  pins.forEach(p => {
+    const px = rx + p.x * rw, py = ry + p.y * rh;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 10;
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath(); ctx.arc(px, py, pinR, 0, Math.PI*2); ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#080D18'; ctx.stroke();
+    ctx.fillStyle = '#080D18';
+    ctx.font = `800 ${Math.round(pinR * 1.15)}px Segoe UI, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(p.n), px, py + 1);
+    ctx.restore();
+  });
+
+  // Estela láser roja (1.8s)
+  const now = performance.now();
+  laserTrail = laserTrail.filter(pt => now - pt.t < 1800);
+  if (laserTrail.length > 1) {
+    for (let i = 1; i < laserTrail.length; i++) {
+      const a = laserTrail[i-1], b = laserTrail[i];
+      if (b.break) continue;
+      const alpha = Math.max(0, 1 - (now - b.t) / 1800);
+      ctx.save();
+      ctx.strokeStyle = `rgba(239,68,68,${(alpha*0.85).toFixed(3)})`;
+      ctx.lineWidth = 8; ctx.lineCap = 'round';
+      ctx.shadowColor = '#EF4444'; ctx.shadowBlur = 16;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.restore();
+    }
+    requestAnimationFrame(drawStage);
+  }
+}
+
+// === INTERACCIÓN TÁCTIL Y RATÓN ===
+canvas.addEventListener('pointerdown', e => {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left, y = e.clientY - rect.top;
+  // Comprobar si tocó un pin
+  const pins = getSlidePins(activeNote, activeSlideIdx);
+  const hitR = Math.max(26, contentRect.w * 0.032);
+  for (const p of pins) {
+    const px = contentRect.x + p.x * contentRect.w;
+    const py = contentRect.y + p.y * contentRect.h;
+    if (Math.hypot(x - px, y - py) <= hitR) {
+      onPinClicked(p);
+      return;
+    }
+  }
+  if (laserMode) {
+    laserActive = true;
+    laserTrail.push({ x, y, t: performance.now(), break: true });
+    drawStage();
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  if (!laserMode || !laserActive) return;
+  const rect = canvas.getBoundingClientRect();
+  laserTrail.push({ x: e.clientX - rect.left, y: e.clientY - rect.top, t: performance.now(), break: false });
+  drawStage();
+});
+window.addEventListener('pointerup', () => { laserActive = false; });
+
+function onPinClicked(p) {
+  if (studyMode) {
+    openModal(`🧠 Modo Estudio · Punto ${p.n}`, '¿Recuerdas qué hace este paso o botón?\n\nPiénsalo antes de revelar la explicación.', [
+      { label: 'Cerrar', cls: 'btn', fn: closeModal },
+      { label: '👁 Revelar explicación', cls: 'btn gold', fn: () => showPinPopup(p) }
+    ]);
+  } else {
+    showPinPopup(p);
+  }
+}
+
+function showPinPopup(p) {
+  const text = (p.t && p.t.trim()) ? p.t.trim() : '(Sin explicación escrita en este punto)';
+  const pages = getNotePages(activeNote);
+  const actions = [];
+  if (typeof p.ts === 'number' && p.ts >= 0 && p.ts < pages.length) {
+    actions.push({ label: 'Cerrar', cls: 'btn', fn: closeModal });
+    actions.push({
+      label: `➡ Ir a Página ${p.ts + 1}`, cls: 'btn gold',
+      fn: () => { closeModal(); activeSlideIdx = p.ts; renderPagesStrip(); drawStage(); }
+    });
+  } else {
+    actions.push({ label: 'Cerrar', cls: 'btn gold', fn: closeModal });
+  }
+  openModal(`Punto ${p.n}`, text, actions);
+}
+
+function showNotesModal() {
+  const txt = (activeNote?.content || '').trim() || '(Este tutorial no tiene notas de texto adicionales.)';
+  openModal('📖 Notas del tutorial', txt, [{ label: 'Cerrar', cls: 'btn gold', fn: closeModal }]);
+}
+
+function openModal(title, body, actions) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').textContent = body;
+  const act = document.getElementById('modalActions');
+  act.innerHTML = '';
+  actions.forEach(a => {
+    const b = document.createElement('button');
+    b.className = a.cls; b.textContent = a.label; b.onclick = a.fn;
+    act.appendChild(b);
+  });
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// Teclado (flechas para pasar página en el aula)
+window.addEventListener('keydown', e => {
+  if (!document.getElementById('screenViewer').classList.contains('active')) return;
+  if (e.key === 'ArrowRight') stepSlide(1);
+  if (e.key === 'ArrowLeft') stepSlide(-1);
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+</body>
+</html>
