@@ -57,7 +57,7 @@ public class NotebookAdapter extends RecyclerView.Adapter<NotebookAdapter.VH> {
                 ? area.subtitle
                 : "Libreta de apuntes");
         int count = store.countNotesForArea(area.id);
-        h.count.setText(count == 1 ? "1 página" : count + " páginas");
+        h.count.setText(count == 1 ? "1 tutorial" : count + " tutoriales");
         h.count.setTextColor(color);
         h.itemView.setOnClickListener(v -> {
             v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);

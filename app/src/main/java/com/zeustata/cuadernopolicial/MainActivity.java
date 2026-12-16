@@ -427,7 +427,7 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btn_page_save).setOnClickListener(v -> {
             v.performHapticFeedback(HapticFeedbackConstants.CONFIRM);
             saveActivePageSilent();
-            Toast.makeText(this, "Página guardada", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Tutorial guardado", Toast.LENGTH_SHORT).show();
         });
 
         // Desplegable tipo Office para herramientas de creación/edición
@@ -1008,7 +1008,7 @@ public class MainActivity extends AppCompatActivity {
                 "📃 Texto (.txt)"
         };
         new AlertDialog.Builder(this)
-                .setTitle("Exportar página · Elige formato")
+                .setTitle("Exportar tutorial · Elige formato")
                 .setItems(formats, (d, which) -> {
                     if (which == 0) pendingExportFormat = "manual";
                     else if (which == 1) pendingExportFormat = "pdf";
@@ -1219,13 +1219,13 @@ public class MainActivity extends AppCompatActivity {
     private void confirmDeleteActivePage() {
         if (activePage == null) return;
         new AlertDialog.Builder(this)
-                .setTitle("Borrar página")
-                .setMessage("¿Seguro que quieres eliminar esta página?")
+                .setTitle("Borrar tutorial")
+                .setMessage("¿Seguro que quieres eliminar este tutorial?")
                 .setPositiveButton("Borrar", (d, w) -> {
                     store.deleteNote(activePage.id);
                     activePage = null;
                     showPagesScreen();
-                    Toast.makeText(this, "Página eliminada", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Tutorial eliminado", Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Cancelar", null)
                 .show();
@@ -1585,7 +1585,7 @@ public class MainActivity extends AppCompatActivity {
                 })
                 .setNeutralButton("Eliminar", (d, w) -> new AlertDialog.Builder(this)
                         .setTitle("Eliminar libreta")
-                        .setMessage("¿Seguro que quieres borrar «" + area.name + "» y todas sus páginas?")
+                        .setMessage("¿Seguro que quieres borrar «" + area.name + "» y todos sus tutoriales?")
                         .setPositiveButton("Borrar", (d2, w2) -> {
                             store.deleteArea(area.id);
                             notebookAdapter.submitList(store.getAreas());

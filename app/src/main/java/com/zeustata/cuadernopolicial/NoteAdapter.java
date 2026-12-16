@@ -68,13 +68,13 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteVH> {
             if (badges.length() > 0) badges.append(" · ");
             badges.append("⌨️ Texto");
         }
-        if (badges.length() == 0) badges.append("Página");
+        if (badges.length() == 0) badges.append("Tutorial");
 
         h.tag.setText(badges.toString());
         h.tag.setTextColor(areaColor);
         h.pin.setVisibility(note.pinned ? View.VISIBLE : View.GONE);
         h.date.setText(note.getFormattedDate());
-        h.title.setText(note.title != null && !note.title.trim().isEmpty() ? note.title : "Página sin título");
+        h.title.setText(note.title != null && !note.title.trim().isEmpty() ? note.title : "Tutorial sin título");
         h.submodule.setVisibility(View.GONE);
 
         String preview = note.content != null ? note.content.replace('\n', ' ').trim() : "";
