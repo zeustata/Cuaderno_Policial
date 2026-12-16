@@ -2,6 +2,11 @@
 
 > **Regla específica de proyecto (2026-12-16):** Proyecto de uso exclusivo de Lendo (igual que `identificacion` y `Calendario_Turnos`): tras compilar y pasar tests con éxito, se puede subir directamente a GitHub OTA y enviar APK a Telegram sin espera intermedia.
 
+## Hito v1.5.0 (build 20 · 2026-12-16) — Acción Configurable por Pin + Panel Visual de Herramientas
+- **Acción independiente por pin (`DrawingCanvasView.java`, `MainActivity.java`):** añadido campo `targetSlide` (`-1` = solo texto explicativo por defecto; `0..N-1` = salto directo a la diapositiva elegida, persistido como `"ts"` en JSON). Al crear o editar un pin, el desplegable **"Al pulsar este pin:"** permite elegir entre `💬 Solo mostrar texto explicativo` o `➡ Ir a Diapositiva 1 / 2 / 3…`. El botón `➡ Ir a diapositiva N` solo aparece en los pines configurados para saltar.
+- **Panel visual moderno de herramientas (`MainActivity.showCreationToolsMenu`):** sustituido el `PopupMenu` básico de Android por un panel oscuro tipo tarjetas con icono resaltado por color, título, descripción breve de cada herramienta y marca visual `· ACTIVA` en la herramienta seleccionada.
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.5.0.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
+
 ## Hito v1.4.0 (build 19 · 2026-12-16) — Pines y Trazos 100 % Independientes por Diapositiva
 - **Aislamiento total por diapositiva (`NoteModel.java`, `MainActivity.java`):** añadidos `slideStrokes` y `slidePins` (retrocompatibles con `strokesJson`/`pinsJson` en la Diapositiva 1). Al añadir una nueva diapositiva o cambiar entre `Diap. 1`, `Diap. 2`, `Diap. 3`…, cada diapositiva guarda y carga exclusivamente sus propios trazos y pines `① ② ③`.
 - **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.4.0.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.

@@ -1,6 +1,6 @@
 {
-  "versionCode": 19,
-  "versionName": "1.4.0",
+  "versionCode": 20,
+  "versionName": "1.5.0",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.4.0: Pines y trazos 100% independientes por diapositiva (Diap. 1, Diap. 2, Diap. 3… ya no heredan lo pintado en la primera)."
+  "notes": "Versión 1.5.0: Acción configurable por pin (solo texto explicativo o salto a una diapositiva concreta) y nuevo panel visual moderno de herramientas de creación."
 }

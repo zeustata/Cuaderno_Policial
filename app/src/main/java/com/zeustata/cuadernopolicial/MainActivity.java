@@ -653,62 +653,142 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showCreationToolsMenu(View anchor) {
-        android.widget.PopupMenu menu = new android.widget.PopupMenu(this, anchor);
-        menu.getMenu().add(0, 1, 0, "① Pin numerado");
-        menu.getMenu().add(0, 2, 1, "◯ Rodear (Azul)");
-        menu.getMenu().add(0, 3, 2, "✎ Trazo libre (Blanco)");
-        menu.getMenu().add(0, 4, 3, "▭ Recuadro (Rojo)");
-        menu.getMenu().add(0, 5, 4, "△ Triángulo (Rojo)");
-        menu.getMenu().add(0, 6, 5, "↗ Flecha señalizadora");
-        menu.getMenu().add(0, 7, 6, "⬛ Tapar datos (LOPD)");
-        menu.getMenu().add(0, 8, 7, "🖍 Subrayador recto");
-        menu.getMenu().add(0, 9, 8, "⌫ Goma de borrar");
-        menu.setOnMenuItemClickListener(item -> {
-            switch (item.getItemId()) {
-                case 1:
-                    drawingCanvas.setPinMode(true);
-                    activeToolId = "pin";
-                    Toast.makeText(this, "Toca en la foto donde quieras poner el punto ①", Toast.LENGTH_SHORT).show();
-                    break;
-                case 2:
-                    drawingCanvas.setPenTool(Color.parseColor("#38BDF8"), 3.4f, false, "oval");
-                    activeToolId = "blue";
-                    break;
-                case 3:
-                    drawingCanvas.setPenTool(Color.parseColor("#F8FAFC"), 3.2f, false, "free");
-                    activeToolId = "white";
-                    break;
-                case 4:
-                    redTriangleMode = false;
-                    drawingCanvas.setPenTool(Color.parseColor("#FB7185"), 3.4f, false, "rect");
-                    activeToolId = "red";
-                    break;
-                case 5:
-                    redTriangleMode = true;
-                    drawingCanvas.setPenTool(Color.parseColor("#FB7185"), 3.4f, false, "triangle");
-                    activeToolId = "red";
-                    break;
-                case 6:
-                    drawingCanvas.setPenTool(Color.parseColor("#FACC15"), 3.8f, false, "arrow");
-                    activeToolId = "arrow";
-                    break;
-                case 7:
-                    drawingCanvas.setPenTool(Color.parseColor("#090D16"), 2.0f, false, "censor");
-                    activeToolId = "censor";
-                    break;
-                case 8:
-                    drawingCanvas.setPenTool(Color.parseColor("#FACC15"), 14f, true, "free");
-                    activeToolId = "highlight";
-                    break;
-                case 9:
-                    drawingCanvas.setEraserMode(true);
-                    activeToolId = "eraser";
-                    break;
-            }
-            updateToolHighlights();
-            return true;
-        });
-        menu.show();
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(14), dp(10), dp(14), dp(14));
+        container.setBackgroundColor(Color.parseColor("#0B1120"));
+        scroll.addView(container);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Herramientas de creación")
+                .setView(scroll)
+                .setNegativeButton("Cerrar", null)
+                .create();
+
+        String[][] tools = new String[][]{
+                {"pin", "①", "Pin numerado", "Añade un punto con explicación o salto a diapositiva", "#FACC15"},
+                {"blue", "◯", "Rodear (Azul)", "Círculo u óvalo limpio para destacar botones", "#38BDF8"},
+                {"white", "✎", "Trazo libre (Blanco)", "Escritura o dibujo a mano alzada con el lápiz", "#F8FAFC"},
+                {"rect", "▭", "Recuadro (Rojo)", "Rectángulo para enmarcar zonas o menús", "#FB7185"},
+                {"triangle", "△", "Triángulo (Rojo)", "Alerta o señalización triangular", "#FB7185"},
+                {"arrow", "↗", "Flecha señalizadora", "Flecha amarilla directa hacia un campo clave", "#FACC15"},
+                {"censor", "⬛", "Tapar datos (LOPD)", "Bloque opaco para ocultar DNI, nombres o matrículas", "#94A3B8"},
+                {"highlight", "🖍", "Subrayador recto", "Resaltado translúcido amarillo sobre texto", "#FACC15"},
+                {"eraser", "⌫", "Goma de borrar", "Toca cualquier trazo o forma para eliminarlo", "#E2E8F0"}
+        };
+
+        String currentKey = activeToolId;
+        if ("red".equals(activeToolId)) {
+            currentKey = redTriangleMode ? "triangle" : "rect";
+        }
+
+        for (String[] t : tools) {
+            final String key = t[0];
+            String icon = t[1];
+            String title = t[2];
+            String desc = t[3];
+            int accent = Color.parseColor(t[4]);
+            boolean selected = key.equals(currentKey);
+
+            LinearLayout card = new LinearLayout(this);
+            card.setOrientation(LinearLayout.HORIZONTAL);
+            card.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            card.setPadding(dp(12), dp(10), dp(12), dp(10));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMargins(0, dp(4), 0, dp(4));
+            card.setLayoutParams(lp);
+
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setCornerRadius(dp(12));
+            bg.setColor(selected ? Color.parseColor("#1E293B") : Color.parseColor("#111827"));
+            bg.setStroke(dp(selected ? 2 : 1), selected ? accent : Color.parseColor("#243247"));
+            card.setBackground(bg);
+
+            TextView tvIcon = new TextView(this);
+            tvIcon.setText(icon);
+            tvIcon.setTextSize(20);
+            tvIcon.setTextColor(accent);
+            tvIcon.setGravity(android.view.Gravity.CENTER);
+            LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(40), dp(40));
+            iconLp.setMarginEnd(dp(12));
+            tvIcon.setLayoutParams(iconLp);
+            android.graphics.drawable.GradientDrawable iconBg = new android.graphics.drawable.GradientDrawable();
+            iconBg.setCornerRadius(dp(10));
+            iconBg.setColor(Color.parseColor("#172033"));
+            tvIcon.setBackground(iconBg);
+            card.addView(tvIcon);
+
+            LinearLayout textCol = new LinearLayout(this);
+            textCol.setOrientation(LinearLayout.VERTICAL);
+            textCol.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView tvTitle = new TextView(this);
+            tvTitle.setText(selected ? (title + "  ·  ACTIVA") : title);
+            tvTitle.setTextColor(selected ? accent : Color.parseColor("#F8FAFC"));
+            tvTitle.setTextSize(15);
+            tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+            textCol.addView(tvTitle);
+
+            TextView tvDesc = new TextView(this);
+            tvDesc.setText(desc);
+            tvDesc.setTextColor(Color.parseColor("#94A3B8"));
+            tvDesc.setTextSize(12);
+            textCol.addView(tvDesc);
+
+            card.addView(textCol);
+
+            card.setOnClickListener(v -> {
+                switch (key) {
+                    case "pin":
+                        drawingCanvas.setPinMode(true);
+                        activeToolId = "pin";
+                        Toast.makeText(this, "Toca en la diapositiva donde quieras poner el punto ①", Toast.LENGTH_SHORT).show();
+                        break;
+                    case "blue":
+                        drawingCanvas.setPenTool(Color.parseColor("#38BDF8"), 3.4f, false, "oval");
+                        activeToolId = "blue";
+                        break;
+                    case "white":
+                        drawingCanvas.setPenTool(Color.parseColor("#F8FAFC"), 3.2f, false, "free");
+                        activeToolId = "white";
+                        break;
+                    case "rect":
+                        redTriangleMode = false;
+                        drawingCanvas.setPenTool(Color.parseColor("#FB7185"), 3.4f, false, "rect");
+                        activeToolId = "red";
+                        break;
+                    case "triangle":
+                        redTriangleMode = true;
+                        drawingCanvas.setPenTool(Color.parseColor("#FB7185"), 3.4f, false, "triangle");
+                        activeToolId = "red";
+                        break;
+                    case "arrow":
+                        drawingCanvas.setPenTool(Color.parseColor("#FACC15"), 3.8f, false, "arrow");
+                        activeToolId = "arrow";
+                        break;
+                    case "censor":
+                        drawingCanvas.setPenTool(Color.parseColor("#090D16"), 2.0f, false, "censor");
+                        activeToolId = "censor";
+                        break;
+                    case "highlight":
+                        drawingCanvas.setPenTool(Color.parseColor("#FACC15"), 14f, true, "free");
+                        activeToolId = "highlight";
+                        break;
+                    case "eraser":
+                        drawingCanvas.setEraserMode(true);
+                        activeToolId = "eraser";
+                        break;
+                }
+                updateToolHighlights();
+                dialog.dismiss();
+            });
+
+            container.addView(card);
+        }
+
+        dialog.show();
     }
 
     private void updateToolHighlights() {
@@ -738,6 +818,25 @@ public class MainActivity extends AppCompatActivity {
         btnStudy.setText(studyMode ? "👁 Repaso ON" : "👁 Repaso");
     }
 
+    private android.widget.Spinner buildPinActionSpinner(int initialTargetSlide) {
+        int totalSlides = (activePage != null) ? activePage.getAllPhotos().size() : 0;
+        java.util.List<String> options = new java.util.ArrayList<>();
+        options.add("💬 Solo mostrar texto explicativo");
+        for (int i = 0; i < totalSlides; i++) {
+            options.add("➡ Ir a Diapositiva " + (i + 1));
+        }
+        android.widget.Spinner spinner = new android.widget.Spinner(this);
+        android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_dropdown_item, options);
+        spinner.setAdapter(adapter);
+        if (initialTargetSlide >= 0 && initialTargetSlide < totalSlides) {
+            spinner.setSelection(initialTargetSlide + 1);
+        } else {
+            spinner.setSelection(0);
+        }
+        return spinner;
+    }
+
     private void showCreatePinDialog(float nx, float ny) {
         int nextNum = drawingCanvas.getNextPinNumber();
         LinearLayout box = new LinearLayout(this);
@@ -752,16 +851,28 @@ public class MainActivity extends AppCompatActivity {
         TextView btnDictate = new TextView(this);
         btnDictate.setText("🎤 Dictar explicación por voz");
         btnDictate.setTextColor(getColor(R.color.accent_gold));
-        btnDictate.setPadding(0, dp(10), 0, dp(4));
+        btnDictate.setPadding(0, dp(10), 0, dp(8));
         btnDictate.setOnClickListener(v -> launchVoiceDictation(et));
         box.addView(btnDictate);
+
+        TextView lblAction = new TextView(this);
+        lblAction.setText("Al pulsar este pin:");
+        lblAction.setTextColor(Color.parseColor("#94A3B8"));
+        lblAction.setTextSize(13);
+        lblAction.setPadding(0, dp(4), 0, dp(4));
+        box.addView(lblAction);
+
+        android.widget.Spinner spAction = buildPinActionSpinner(-1);
+        box.addView(spAction);
 
         new AlertDialog.Builder(this)
                 .setTitle("Nuevo punto " + nextNum)
                 .setView(box)
                 .setPositiveButton("Guardar punto", (d, w) -> {
                     String explanation = et.getText().toString().trim();
-                    DrawingCanvasView.PinMarker pin = new DrawingCanvasView.PinMarker(nextNum, nx, ny, explanation);
+                    int sel = spAction.getSelectedItemPosition();
+                    int targetSlide = (sel > 0) ? (sel - 1) : -1;
+                    DrawingCanvasView.PinMarker pin = new DrawingCanvasView.PinMarker(nextNum, nx, ny, explanation, targetSlide);
                     drawingCanvas.addPin(pin);
                     drawingCanvas.setPinMode(false);
                     updatePinButtonState();
@@ -806,14 +917,11 @@ public class MainActivity extends AppCompatActivity {
                     drawingCanvas.removePin(pin);
                     saveActivePageSilent();
                 });
-        if (totalPhotos > 1) {
-            int nextIdx = (activePhotoIndex + 1) % totalPhotos;
-            String slideLabel = (activePhotoIndex + 1 < totalPhotos)
-                    ? ("➡ Ir a diapositiva " + (nextIdx + 1))
-                    : "⬅ Volver a diapositiva 1";
-            builder.setPositiveButton(slideLabel, (d, w) -> {
+        if (pin.targetSlide >= 0 && pin.targetSlide < totalPhotos) {
+            final int destSlide = pin.targetSlide;
+            builder.setPositiveButton("➡ Ir a diapositiva " + (destSlide + 1), (d, w) -> {
                 saveCurrentSlideInkToModel();
-                activePhotoIndex = nextIdx;
+                activePhotoIndex = destSlide;
                 loadActivePhotoIntoCanvas();
             });
         } else {
@@ -835,15 +943,27 @@ public class MainActivity extends AppCompatActivity {
         TextView btnDictate = new TextView(this);
         btnDictate.setText("🎤 Dictar por voz");
         btnDictate.setTextColor(getColor(R.color.accent_gold));
-        btnDictate.setPadding(0, dp(10), 0, dp(4));
+        btnDictate.setPadding(0, dp(10), 0, dp(8));
         btnDictate.setOnClickListener(v -> launchVoiceDictation(et));
         box.addView(btnDictate);
+
+        TextView lblAction = new TextView(this);
+        lblAction.setText("Al pulsar este pin:");
+        lblAction.setTextColor(Color.parseColor("#94A3B8"));
+        lblAction.setTextSize(13);
+        lblAction.setPadding(0, dp(4), 0, dp(4));
+        box.addView(lblAction);
+
+        android.widget.Spinner spAction = buildPinActionSpinner(pin.targetSlide);
+        box.addView(spAction);
 
         new AlertDialog.Builder(this)
                 .setTitle("Editar punto " + pin.number)
                 .setView(box)
                 .setPositiveButton("Guardar", (d, w) -> {
                     pin.text = et.getText().toString().trim();
+                    int sel = spAction.getSelectedItemPosition();
+                    pin.targetSlide = (sel > 0) ? (sel - 1) : -1;
                     if (!pin.text.isEmpty()) {
                         syncPinTextIntoEditor(pin.number, pin.text);
                     }
@@ -1445,10 +1565,10 @@ public class MainActivity extends AppCompatActivity {
     private void showChangelogDialog() {
         new AlertDialog.Builder(this)
                 .setTitle("Cuaderno Policial · v" + CURRENT_APP_VERSION)
-                .setMessage("• Versión 1.0.0 completa para el despacho IT de Policía Local de Gijón:\n"
-                        + "• Buscador global instantáneo desde la Portada en todas las libretas.\n"
-                        + "• Varias fotos dentro de la misma página (📷 Foto 1 · Foto 2 · + Otra foto).\n"
-                        + "• Modo Checklist interactivo (☑) para ir tachando pasos en 1 toque.")
+                .setMessage("• Novedades v1.5.0 (build 20):\n"
+                        + "• Acción configurable por pin: elige si el pin solo muestra texto explicativo o si salta a una diapositiva concreta.\n"
+                        + "• Nuevo panel visual de herramientas de creación con tarjetas oscuras, icono, color y descripción.\n"
+                        + "• Pines y trazos independientes por cada diapositiva.")
                 .setPositiveButton("Entendido", null)
                 .show();
     }

@@ -40,12 +40,18 @@ public class DrawingCanvasView extends View {
         public float nx;
         public float ny;
         public String text;
+        public int targetSlide = -1; // -1 = solo texto explicativo; >=0 = índice de diapositiva destino
 
         public PinMarker(int number, float nx, float ny, String text) {
+            this(number, nx, ny, text, -1);
+        }
+
+        public PinMarker(int number, float nx, float ny, String text, int targetSlide) {
             this.number = number;
             this.nx = nx;
             this.ny = ny;
             this.text = text != null ? text : "";
+            this.targetSlide = targetSlide;
         }
     }
 
@@ -845,6 +851,7 @@ public class DrawingCanvasView extends View {
                 o.put("x", Math.round(p.nx * 10000f) / 10000.0);
                 o.put("y", Math.round(p.ny * 10000f) / 10000.0);
                 o.put("t", p.text != null ? p.text : "");
+                if (p.targetSlide >= 0) o.put("ts", p.targetSlide);
                 arr.put(o);
             }
             return arr.toString();
@@ -868,7 +875,8 @@ public class DrawingCanvasView extends View {
                 float x = (float) o.optDouble("x", 0.5);
                 float y = (float) o.optDouble("y", 0.5);
                 String t = o.optString("t", "");
-                pins.add(new PinMarker(n, x, y, t));
+                int ts = o.optInt("ts", -1);
+                pins.add(new PinMarker(n, x, y, t, ts));
             }
         } catch (Exception ignored) {
         }
