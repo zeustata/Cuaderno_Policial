@@ -1746,15 +1746,19 @@ public class MainActivity extends AppCompatActivity {
 
     private void showOptionsMenu(View anchor) {
         PopupMenu popup = new PopupMenu(this, anchor);
-        popup.getMenu().add(0, 1, 0, "Copia completa local (.zip con fotos)");
-        popup.getMenu().add(0, 2, 1, "Restaurar copia local (.zip / .json)");
-        popup.getMenu().add(0, 3, 2, prefs.isFlagSecureEnabled()
+        popup.getMenu().add(0, 6, 0, "🖥️ Enviar al Visor de Aula (.zip · Compartir)");
+        popup.getMenu().add(0, 1, 1, "💾 Guardar copia local (.zip con fotos)");
+        popup.getMenu().add(0, 2, 2, "Restaurar copia local (.zip / .json)");
+        popup.getMenu().add(0, 3, 3, prefs.isFlagSecureEnabled()
                 ? "Anti-capturas (FLAG_SECURE): ACTIVADO"
                 : "Anti-capturas (FLAG_SECURE): DESACTIVADO");
-        popup.getMenu().add(0, 4, 3, "Novedades (v" + CURRENT_APP_VERSION + ")");
-        popup.getMenu().add(0, 5, 4, "Buscar actualizaciones");
+        popup.getMenu().add(0, 4, 4, "Novedades (v" + CURRENT_APP_VERSION + ")");
+        popup.getMenu().add(0, 5, 5, "Buscar actualizaciones");
         popup.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
+                case 6:
+                    shareBackupZipDirectly();
+                    return true;
                 case 1:
                     Intent exp = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                     exp.addCategory(Intent.CATEGORY_OPENABLE);
@@ -1786,6 +1790,30 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         popup.show();
+    }
+
+    private void shareBackupZipDirectly() {
+        try {
+            File dir = new File(getCacheDir(), "exports");
+            if (!dir.exists()) dir.mkdirs();
+            File out = new File(dir, "CuadernoPolicial_Backup.zip");
+            try (FileOutputStream fos = new FileOutputStream(out)) {
+                boolean ok = store.exportFullBackupZip(fos, getPageImagesDir());
+                if (!ok) {
+                    Toast.makeText(this, "No se pudo generar la copia .zip", Toast.LENGTH_LONG).show();
+                    return;
+                }
+            }
+            Uri uri = FileProvider.getUriForFile(this, BuildConfig.APPLICATION_ID + ".fileprovider", out);
+            Intent share = new Intent(Intent.ACTION_SEND);
+            share.setType("application/zip");
+            share.putExtra(Intent.EXTRA_STREAM, uri);
+            share.putExtra(Intent.EXTRA_SUBJECT, "Cuaderno Policial · Copia para Visor de Aula");
+            share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(share, "Enviar copia al Visor de Aula…"));
+        } catch (Exception e) {
+            Toast.makeText(this, "Error al compartir copia: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
     }
 
     private void showChangelogDialog() {

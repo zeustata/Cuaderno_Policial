@@ -1,6 +1,6 @@
 {
-  "versionCode": 30,
-  "versionName": "1.6.0",
+  "versionCode": 31,
+  "versionName": "1.6.1",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.6.0: Modo Aula y Estudio a pantalla completa real (oculta barras de edición y bloquea Editar/Quitar en pines; solo muestra botón «✕ Salir de Aula/Estudio»)."
+  "notes": "Versión 1.6.1: Nueva opción «🖥️ Enviar al Visor de Aula (.zip · Compartir)» en el menú ⋮ para mandar tu copia directamente por Telegram o correo en 1 toque."
 }

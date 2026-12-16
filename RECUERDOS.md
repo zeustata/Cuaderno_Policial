@@ -2,6 +2,10 @@
 
 > **Regla específica de proyecto (2026-12-16):** Proyecto de uso exclusivo de Lendo (igual que `identificacion` y `Calendario_Turnos`): tras compilar y pasar tests con éxito, se puede subir directamente a GitHub OTA y enviar APK a Telegram sin espera intermedia.
 
+## Hito v1.6.1 (build 31 · 2026-12-16) — Envío Directo del .ZIP al Visor de Aula (1 Toque)
+- **Compartir directo (`MainActivity.shareBackupZipDirectly`):** nueva opción **`🖥️ Enviar al Visor de Aula (.zip · Compartir)`** en el menú `⋮` que empaqueta `CuadernoPolicial_Backup.zip` y abre directamente el selector de compartir de Android (Telegram, correo, etc.) en 1 toque.
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.6.1.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
+
 ## Hito v1.6.0 (build 30 · 2026-12-16) — Modo Aula y Estudio a Pantalla Completa y Solo Lectura
 - **Pantalla completa sin distracciones (`activity_main.xml`, `MainActivity.java`):** al entrar en `▶ Aula` o `👁 Estudio` se ocultan la cabecera del tutorial, la barra de herramientas de edición y los botones `+ Página` / `🗑 Borrar pág.`, dejando el lienzo ampliado a pantalla completa con un único botón claro **`✕ Salir de Aula`** / **`✕ Salir de Estudio`**.
 - **Pines blindados en solo lectura:** en modo Aula o Estudio, la ventana emergente de los pines no muestra `Editar` ni `Quitar pin` (solo la explicación y `➡ Ir a página N` / `Cerrar`).
