@@ -1,6 +1,6 @@
 {
-  "versionCode": 11,
-  "versionName": "1.0.0",
+  "versionCode": 12,
+  "versionName": "1.1.0",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.0.0: Buscador global desde la Portada + Varias fotos en la misma página + Modo Checklist interactivo para tachar pasos en 1 toque."
+  "notes": "Versión 1.1.0 (Pack Formación Visual): ↗ Flecha señalizadora + ⬛ Tapar datos sensibles (LOPD) + 📘 Exportar Manual de Formación PDF oficial Policía Local de Gijón con nuevo escudo dorado."
 }

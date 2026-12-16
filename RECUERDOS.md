@@ -1,5 +1,12 @@
 # RECUERDOS.md — Cuaderno Policial (zeustata)
 
+## Hito v1.1.0 (build 12 · 2026-12-16) — Pack Formación Visual (Flecha + Censura LOPD + Manual PDF Oficial)
+- **Nuevas herramientas de formación (`DrawingCanvasView.java`, `activity_main.xml`, `MainActivity.java`):**
+  - **`↗ Flecha` (`shapeType = "arrow"`):** flecha dorada señalizadora con punta triangular rellena para marcar botones exactos en capturas de EuroCop.
+  - **`⬛ Tapar` (`shapeType = "censor"`):** bloque opaco oscuro LOPD para censurar DNIs, matrículas o nombres antes de exportar tutoriales.
+- **Manual de Formación Oficial en PDF (`PagePdfExporter.exportTrainingManualToPdf`, `escudo_policia_gijon.png`):** nueva opción **`📘 Manual de Formación (.pdf)`** en `↗ Exportar` que maqueta portada/cabecera institucional azul marino con el **nuevo escudo oficial dorado de la Policía Local de Gijón**, todas las capturas (`CAPTURA PASO 1`, `PASO 2`…) enmarcadas y la explicación paso a paso debajo.
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.1.0.apk` + `CuadernoPolicial_latest.apk`), `version.json` actualizado (OTA) y enviado a `@lendo_IA_Bot`.
+
 ## Hito v1.0.0 (build 11 · 2026-12-10) — Lanzamiento Oficial v1.0.0 (Buscador Global + Multi-Foto + Checklist Interactivo)
 - **Buscador global desde la Portada (`activity_main.xml`, `MainActivity.java`):** caja `🔍 Buscar en todas las libretas…` en la Estantería que busca al vuelo en todas las libretas y abre cualquier apunte en 1 toque.
 - **Varias fotos dentro de la misma página (`NoteModel.java`, `MainActivity.java`):** `photoFiles` (retrocompatible con `imageFileName`) + barra dinámica **`📷 Foto 1 · 📷 Foto 2 · + Otra foto`** sobre el lienzo para procedimientos de varias pantallas.

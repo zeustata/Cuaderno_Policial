@@ -460,6 +460,47 @@ public class DrawingCanvasView extends View {
             canvas.drawPath(tempPath, strokePaint);
             return;
         }
+        if ("arrow".equals(s.shapeType) && s.points.size() >= 2) {
+            float[] p0 = s.points.get(0);
+            float[] p1 = s.points.get(s.points.size() - 1);
+            float x0 = p0[0] * w, y0 = p0[1] * h;
+            float x1 = p1[0] * w, y1 = p1[1] * h;
+            canvas.drawLine(x0, y0, x1, y1, strokePaint);
+            double angle = Math.atan2(y1 - y0, x1 - x0);
+            float headLen = Math.max(14f * density, s.widthDp * density * 4.2f);
+            float spread = (float) Math.toRadians(28);
+            float ax = x1 - (float) (headLen * Math.cos(angle - spread));
+            float ay = y1 - (float) (headLen * Math.sin(angle - spread));
+            float bx = x1 - (float) (headLen * Math.cos(angle + spread));
+            float by = y1 - (float) (headLen * Math.sin(angle + spread));
+            tempPath.reset();
+            tempPath.moveTo(x1, y1);
+            tempPath.lineTo(ax, ay);
+            tempPath.lineTo(bx, by);
+            tempPath.close();
+            strokePaint.setStyle(Paint.Style.FILL);
+            canvas.drawPath(tempPath, strokePaint);
+            strokePaint.setStyle(Paint.Style.STROKE);
+            return;
+        }
+        if ("censor".equals(s.shapeType) && s.points.size() >= 2) {
+            float[] p0 = s.points.get(0);
+            float[] p1 = s.points.get(s.points.size() - 1);
+            float left = Math.min(p0[0], p1[0]) * w;
+            float top = Math.min(p0[1], p1[1]) * h;
+            float right = Math.max(p0[0], p1[0]) * w;
+            float bottom = Math.max(p0[1], p1[1]) * h;
+            float r = 4f * density;
+            strokePaint.setStyle(Paint.Style.FILL);
+            strokePaint.setColor(Color.parseColor("#090D16"));
+            strokePaint.setAlpha(255);
+            canvas.drawRoundRect(left, top, right, bottom, r, r, strokePaint);
+            strokePaint.setStyle(Paint.Style.STROKE);
+            strokePaint.setColor(Color.parseColor("#334155"));
+            strokePaint.setStrokeWidth(1.5f * density);
+            canvas.drawRoundRect(left, top, right, bottom, r, r, strokePaint);
+            return;
+        }
 
         tempPath.reset();
         float[] first = s.points.get(0);

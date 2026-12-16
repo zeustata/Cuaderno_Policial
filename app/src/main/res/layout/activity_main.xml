@@ -409,6 +409,18 @@
                     android:textColor="#FB7185" />
 
                 <TextView
+                    android:id="@+id/btn_pen_arrow"
+                    style="@style/QuickToolButton"
+                    android:text="↗ Flecha"
+                    android:textColor="#FACC15" />
+
+                <TextView
+                    android:id="@+id/btn_pen_censor"
+                    style="@style/QuickToolButton"
+                    android:text="⬛ Tapar"
+                    android:textColor="#CBD5E1" />
+
+                <TextView
                     android:id="@+id/btn_pen_highlight"
                     style="@style/QuickToolButton"
                     android:text="🖍 Subrayar"

@@ -464,6 +464,18 @@ public class MainActivity extends AppCompatActivity {
             updateToolHighlights();
             Toast.makeText(this, redTriangleMode ? "△ Triángulo rojo" : "▭ Recuadro rojo", Toast.LENGTH_SHORT).show();
         });
+        findViewById(R.id.btn_pen_arrow).setOnClickListener(v -> {
+            drawingCanvas.setPenTool(Color.parseColor("#FACC15"), 3.8f, false, "arrow");
+            activeToolId = "arrow";
+            updateToolHighlights();
+            Toast.makeText(this, "↗ Flecha señalizadora", Toast.LENGTH_SHORT).show();
+        });
+        findViewById(R.id.btn_pen_censor).setOnClickListener(v -> {
+            drawingCanvas.setPenTool(Color.parseColor("#090D16"), 2.0f, false, "censor");
+            activeToolId = "censor";
+            updateToolHighlights();
+            Toast.makeText(this, "⬛ Tapar datos sensibles (LOPD)", Toast.LENGTH_SHORT).show();
+        });
         findViewById(R.id.btn_pen_highlight).setOnClickListener(v -> {
             drawingCanvas.setPenTool(Color.parseColor("#FACC15"), 14f, true, "free");
             activeToolId = "highlight";
@@ -690,6 +702,8 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btn_pen_blue).setBackgroundResource("blue".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
         findViewById(R.id.btn_pen_white).setBackgroundResource("white".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
         findViewById(R.id.btn_pen_red).setBackgroundResource("red".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+        findViewById(R.id.btn_pen_arrow).setBackgroundResource("arrow".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+        findViewById(R.id.btn_pen_censor).setBackgroundResource("censor".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
         findViewById(R.id.btn_pen_highlight).setBackgroundResource("highlight".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
         findViewById(R.id.btn_pen_eraser).setBackgroundResource("eraser".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
     }
@@ -797,11 +811,19 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showExportFormatDialog() {
-        String[] formats = new String[]{"📄 PDF (.pdf) — con foto y lápiz", "📝 Word (.docx)", "📃 Texto (.txt)"};
+        String[] formats = new String[]{
+                "📘 Manual de Formación (.pdf) — Oficial Policía Local",
+                "📄 PDF sencillo (.pdf) — con foto y lápiz",
+                "📝 Word (.docx)",
+                "📃 Texto (.txt)"
+        };
         new AlertDialog.Builder(this)
                 .setTitle("Exportar página · Elige formato")
                 .setItems(formats, (d, which) -> {
-                    pendingExportFormat = (which == 0) ? "pdf" : (which == 1 ? "docx" : "txt");
+                    if (which == 0) pendingExportFormat = "manual";
+                    else if (which == 1) pendingExportFormat = "pdf";
+                    else if (which == 2) pendingExportFormat = "docx";
+                    else pendingExportFormat = "txt";
                     showExportDestinationDialog();
                 })
                 .show();
@@ -833,6 +855,26 @@ public class MainActivity extends AppCompatActivity {
             PagePdfExporter.exportPageToDocx(os, nbName, activePage);
         } else if ("txt".equals(fmt)) {
             PagePdfExporter.exportPageToTxt(os, nbName, activePage);
+        } else if ("manual".equals(fmt)) {
+            Bitmap snap = (activePage.hasPhoto() || drawingCanvas.hasInk())
+                    ? drawingCanvas.renderToBitmap(1200, 800)
+                    : null;
+            List<Bitmap> extras = new java.util.ArrayList<>();
+            List<String> files = activePage.photoFiles;
+            if (files != null) {
+                File imgDir = new File(getFilesDir(), "page_images");
+                for (int i = 0; i < files.size(); i++) {
+                    if (i == activePhotoIndex) continue;
+                    File f = new File(imgDir, files.get(i));
+                    if (f.exists()) {
+                        Bitmap extra = BitmapFactory.decodeFile(f.getAbsolutePath());
+                        if (extra != null) extras.add(extra);
+                    }
+                }
+            }
+            PagePdfExporter.exportTrainingManualToPdf(this, os, nbName, activePage, snap, extras);
+            if (snap != null) snap.recycle();
+            for (Bitmap b : extras) if (b != null && !b.isRecycled()) b.recycle();
         } else {
             Bitmap snap = (activePage.hasPhoto() || drawingCanvas.hasInk())
                     ? drawingCanvas.renderToBitmap(1200, 800)
@@ -845,10 +887,12 @@ public class MainActivity extends AppCompatActivity {
     private void saveAsExportedPage(String fmt) {
         String safeName = (activePage.title != null ? activePage.title : "apunte")
                 .replaceAll("[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]", "_");
+        String ext = "manual".equals(fmt) ? "pdf" : fmt;
+        String prefix = "manual".equals(fmt) ? "Manual_Formacion_" : "";
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType(getMimeForFormat(fmt));
-        intent.putExtra(Intent.EXTRA_TITLE, safeName + "." + fmt);
+        intent.putExtra(Intent.EXTRA_TITLE, prefix + safeName + "." + ext);
         exportSaveAsLauncher.launch(intent);
     }
 
@@ -858,7 +902,9 @@ public class MainActivity extends AppCompatActivity {
             if (!dir.exists()) dir.mkdirs();
             String safeName = (activePage.title != null ? activePage.title : "apunte")
                     .replaceAll("[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]", "_");
-            File outFile = new File(dir, safeName + "." + fmt);
+            String ext = "manual".equals(fmt) ? "pdf" : fmt;
+            String prefix = "manual".equals(fmt) ? "Manual_Formacion_" : "";
+            File outFile = new File(dir, prefix + safeName + "." + ext);
             try (FileOutputStream fos = new FileOutputStream(outFile)) {
                 writeExportToStream(fos, fmt);
             }
