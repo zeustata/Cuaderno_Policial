@@ -1,6 +1,6 @@
 {
-  "versionCode": 16,
-  "versionName": "1.3.1",
+  "versionCode": 17,
+  "versionName": "1.3.2",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.3.1: Al tocar un pin ① ② ③ muestra el texto emergente sin salir de la foto, con «Quitar pin», «Editar» y botón «➡ Ir a diapositiva N» si la página tiene más fotos."
+  "notes": "Versión 1.3.2: Fix carga de Foto 2/3/4 (decodificador nativo ImageDecoder compatible con HEIC/EXIF de Honor MagicPad + reset de zoom al cambiar de diapositiva)."
 }

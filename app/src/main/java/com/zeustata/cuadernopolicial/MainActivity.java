@@ -1262,25 +1262,51 @@ public class MainActivity extends AppCompatActivity {
 
     private void loadPhotoIntoCanvas(String fileName) {
         File f = new File(getPageImagesDir(), fileName);
-        if (!f.exists()) {
+        if (!f.exists() || f.length() == 0) {
             drawingCanvas.setBackgroundPhoto(null);
             btnPageRemovePhoto.setVisibility(View.GONE);
+            Toast.makeText(this, "Archivo de foto no encontrado", Toast.LENGTH_SHORT).show();
             return;
         }
-        BitmapFactory.Options bounds = new BitmapFactory.Options();
-        bounds.inJustDecodeBounds = true;
-        BitmapFactory.decodeFile(f.getAbsolutePath(), bounds);
-
-        int maxDim = 2048;
-        int sample = 1;
-        while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) {
-            sample *= 2;
+        Bitmap bmp = null;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                android.graphics.ImageDecoder.Source src = android.graphics.ImageDecoder.createSource(f);
+                bmp = android.graphics.ImageDecoder.decodeBitmap(src, (decoder, info, source) -> {
+                    decoder.setAllocator(android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE);
+                    int w = info.getSize().getWidth();
+                    int h = info.getSize().getHeight();
+                    int maxDim = 2048;
+                    if (w > maxDim || h > maxDim) {
+                        float ratio = Math.min((float) maxDim / w, (float) maxDim / h);
+                        decoder.setTargetSize(Math.max(1, Math.round(w * ratio)), Math.max(1, Math.round(h * ratio)));
+                    }
+                });
+            }
+        } catch (Exception ignored) {
+            bmp = null;
         }
-        BitmapFactory.Options opts = new BitmapFactory.Options();
-        opts.inSampleSize = sample;
-        Bitmap bmp = BitmapFactory.decodeFile(f.getAbsolutePath(), opts);
+        if (bmp == null) {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(f.getAbsolutePath(), bounds);
+            int maxDim = 2048;
+            int sample = 1;
+            if (bounds.outWidth > 0 && bounds.outHeight > 0) {
+                while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) {
+                    sample *= 2;
+                }
+            }
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = sample;
+            bmp = BitmapFactory.decodeFile(f.getAbsolutePath(), opts);
+        }
+        drawingCanvas.resetZoom();
         drawingCanvas.setBackgroundPhoto(bmp);
         btnPageRemovePhoto.setVisibility(bmp != null ? View.VISIBLE : View.GONE);
+        if (bmp == null) {
+            Toast.makeText(this, "No se pudo decodificar la foto", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void showAddNotebookDialog() {
