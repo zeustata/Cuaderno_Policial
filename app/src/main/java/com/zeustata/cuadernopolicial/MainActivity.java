@@ -179,7 +179,7 @@ public class MainActivity extends AppCompatActivity {
                         loadActivePhotoIntoCanvas();
                         setEditorMode(true);
                         saveActivePageSilent();
-                        Toast.makeText(this, "Diapositiva " + (activePhotoIndex + 1) + " añadida · Lienzo limpio listo", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Página " + (activePhotoIndex + 1) + " añadida · Lienzo limpio listo", Toast.LENGTH_SHORT).show();
                     }
                     pendingCameraFileName = null;
                 });
@@ -196,7 +196,7 @@ public class MainActivity extends AppCompatActivity {
                             loadActivePhotoIntoCanvas();
                             setEditorMode(true);
                             saveActivePageSilent();
-                            Toast.makeText(this, "Diapositiva " + (activePhotoIndex + 1) + " añadida · Lienzo limpio listo", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "Página " + (activePhotoIndex + 1) + " añadida · Lienzo limpio listo", Toast.LENGTH_SHORT).show();
                         } else {
                             Toast.makeText(this, "No se pudo cargar la imagen", Toast.LENGTH_SHORT).show();
                         }
@@ -677,7 +677,7 @@ public class MainActivity extends AppCompatActivity {
                 .create();
 
         String[][] tools = new String[][]{
-                {"pin", "①", "Pin numerado", "Añade un punto con explicación o salto a diapositiva", "#FACC15"},
+                {"pin", "①", "Pin numerado", "Añade un punto con explicación o salto a página", "#FACC15"},
                 {"blue", "◯", "Rodear (Azul)", "Círculo u óvalo limpio para destacar botones", "#38BDF8"},
                 {"white", "✎", "Trazo libre (Blanco)", "Escritura o dibujo a mano alzada con el lápiz", "#F8FAFC"},
                 {"rect", "▭", "Recuadro (Rojo)", "Rectángulo para enmarcar zonas o menús", "#FB7185"},
@@ -754,7 +754,7 @@ public class MainActivity extends AppCompatActivity {
                     case "pin":
                         drawingCanvas.setPinMode(true);
                         activeToolId = "pin";
-                        Toast.makeText(this, "Toca en la diapositiva donde quieras poner el punto ①", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Toca en la página donde quieras poner el punto ①", Toast.LENGTH_SHORT).show();
                         break;
                     case "blue":
                         drawingCanvas.setPenTool(Color.parseColor("#38BDF8"), 3.4f, false, "oval");
@@ -833,7 +833,7 @@ public class MainActivity extends AppCompatActivity {
         java.util.List<String> options = new java.util.ArrayList<>();
         options.add("💬 Solo mostrar texto explicativo");
         for (int i = 0; i < totalSlides; i++) {
-            options.add("➡ Ir a Diapositiva " + (i + 1));
+            options.add("➡ Ir a Página " + (i + 1));
         }
         android.widget.Spinner spinner = new android.widget.Spinner(this);
         android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
@@ -931,7 +931,7 @@ public class MainActivity extends AppCompatActivity {
                 });
         if (pin.targetSlide >= 0 && pin.targetSlide < totalPhotos) {
             final int destSlide = pin.targetSlide;
-            builder.setPositiveButton("➡ Ir a diapositiva " + (destSlide + 1), (d, w) -> {
+            builder.setPositiveButton("➡ Ir a página " + (destSlide + 1), (d, w) -> {
                 saveCurrentSlideInkToModel();
                 activePhotoIndex = destSlide;
                 loadActivePhotoIntoCanvas();
@@ -1321,7 +1321,7 @@ public class MainActivity extends AppCompatActivity {
         for (int i = 0; i < photos.size(); i++) {
             final int idx = i;
             TextView tab = new TextView(this);
-            tab.setText("🖼 Diap. " + (i + 1));
+            tab.setText("📄 Pág. " + (i + 1));
             tab.setTextSize(11.5f);
             tab.setPadding(dp(10), dp(4), dp(10), dp(4));
             boolean sel = (i == activePhotoIndex);
@@ -1340,7 +1340,7 @@ public class MainActivity extends AppCompatActivity {
             containerPhotoTabs.addView(tab);
         }
         TextView addMore = new TextView(this);
-        addMore.setText("+ Diapositiva");
+        addMore.setText("+ Página");
         addMore.setTextSize(11.5f);
         addMore.setPadding(dp(10), dp(4), dp(10), dp(4));
         addMore.setBackgroundResource(R.drawable.bg_pill_glass);
@@ -1353,15 +1353,15 @@ public class MainActivity extends AppCompatActivity {
         containerPhotoTabs.addView(addMore);
 
         TextView delSlide = new TextView(this);
-        delSlide.setText("🗑 Borrar diap. " + (activePhotoIndex + 1));
+        delSlide.setText("🗑 Borrar pág. " + (activePhotoIndex + 1));
         delSlide.setTextSize(11.5f);
         delSlide.setPadding(dp(10), dp(4), dp(10), dp(4));
         delSlide.setBackgroundResource(R.drawable.bg_pill_glass);
         delSlide.setTextColor(getColor(R.color.accent_rose));
         delSlide.setOnClickListener(v -> {
             new AlertDialog.Builder(this)
-                    .setTitle("Borrar Diapositiva " + (activePhotoIndex + 1))
-                    .setMessage("¿Quieres eliminar esta diapositiva de la página?")
+                    .setTitle("Borrar Página " + (activePhotoIndex + 1))
+                    .setMessage("¿Quieres eliminar esta página?")
                     .setPositiveButton("Borrar", (d, w) -> {
                         activePage.removePhotoAt(activePhotoIndex);
                         if (activePhotoIndex >= activePage.getAllPhotos().size()) {
@@ -1369,7 +1369,7 @@ public class MainActivity extends AppCompatActivity {
                         }
                         loadActivePhotoIntoCanvas();
                         saveActivePageSilent();
-                        Toast.makeText(this, "Diapositiva eliminada", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Página eliminada", Toast.LENGTH_SHORT).show();
                     })
                     .setNegativeButton("Cancelar", null)
                     .show();
@@ -1677,9 +1677,9 @@ public class MainActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle("Cuaderno Policial · v" + CURRENT_APP_VERSION)
                 .setMessage("• Novedades v1.5.0 (build 20):\n"
-                        + "• Acción configurable por pin: elige si el pin solo muestra texto explicativo o si salta a una diapositiva concreta.\n"
+                        + "• Acción configurable por pin: elige si el pin solo muestra texto explicativo o si salta a una página concreta.\n"
                         + "• Nuevo panel visual de herramientas de creación con tarjetas oscuras, icono, color y descripción.\n"
-                        + "• Pines y trazos independientes por cada diapositiva.")
+                        + "• Pines y trazos independientes por cada página.")
                 .setPositiveButton("Entendido", null)
                 .show();
     }

@@ -1,6 +1,6 @@
 {
-  "versionCode": 23,
-  "versionName": "1.5.3",
+  "versionCode": 24,
+  "versionName": "1.5.4",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.5.3: Pulsación larga sobre cualquier libreta para editar su nombre, descripción, color o eliminarla."
+  "notes": "Versión 1.5.4: Renombradas «Diapositivas» a «Páginas» (📄 Pág. 1, + Página, 🗑 Borrar pág., ➡ Ir a Página N) en toda la interfaz."
 }

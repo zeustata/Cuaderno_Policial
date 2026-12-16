@@ -2,6 +2,10 @@
 
 > **Regla específica de proyecto (2026-12-16):** Proyecto de uso exclusivo de Lendo (igual que `identificacion` y `Calendario_Turnos`): tras compilar y pasar tests con éxito, se puede subir directamente a GitHub OTA y enviar APK a Telegram sin espera intermedia.
 
+## Hito v1.5.4 (build 24 · 2026-12-16) — Renombrado «Diapositivas» a «Páginas»
+- **Terminología unificada (`MainActivity.java`):** sustituidas todas las etiquetas visibles de `Diapositiva` / `Diap.` por `Página` / `Pág.` (`📄 Pág. 1`, `+ Página`, `🗑 Borrar pág. N`, `➡ Ir a Página N`, mensajes toast y diálogos).
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.5.4.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
+
 ## Hito v1.5.3 (build 23 · 2026-12-16) — Edición y Borrado de Libretas por Pulsación Larga
 - **Pulsación larga en estantería (`NotebookAdapter.java`, `MainActivity.showEditNotebookDialog`):** manteniendo pulsada cualquier libreta se abre el diálogo para editar su nombre, descripción y color (con teclado automático compatible con lápiz) o eliminarla con confirmación.
 - **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.5.3.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
