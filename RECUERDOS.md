@@ -1,5 +1,11 @@
 # RECUERDOS.md — Cuaderno Policial (zeustata)
 
+> **Regla específica de proyecto (2026-12-16):** Proyecto de uso exclusivo de Lendo (igual que `identificacion` y `Calendario_Turnos`): tras compilar y pasar tests con éxito, se puede subir directamente a GitHub OTA y enviar APK a Telegram sin espera intermedia.
+
+## Hito v1.2.1 (build 14 · 2026-12-16) — Separación Ergonómica Aula/Estudio vs Creación
+- **Franja dedicada `AULA / ESTUDIO:` (`activity_main.xml`):** sacados **`▶ Clase`** y **`👁 Repaso`** de la barra de herramientas de Creación del lápiz a su propia fila dedicada encima del lienzo (cumpliendo Ley 11).
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.2.1.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
+
 ## Hito v1.2.0 (build 13 · 2026-12-16) — Formador PRO (Modo Clase con Puntero Láser + Modo Repaso Activo)
 - **Modo Clase / Puntero Láser (`DrawingCanvasView.java`, `activity_main.xml`, `MainActivity.java`):** botón **`▶ Clase` (`🔴 Láser ON`)** que convierte el Honor Magic-Pencil o dedo en un puntero láser rojo luminoso con estela que se desvanece automáticamente en `1,8 s` sin ensuciar los apuntes.
 - **Modo Repaso Activo (`MainActivity.java`, `activity_main.xml`):** botón **`👁 Repaso` (`👁 Repaso ON`)** que intercepta los toques en pines `① ② ③` preguntando si recuerdas el paso antes de pulsar **`👁 Revelar explicación`**.

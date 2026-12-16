@@ -369,6 +369,37 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- Mini-barra dedicada de Formación y Aula (separada de Creación) -->
+        <LinearLayout
+            android:id="@+id/toolbar_training"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="AULA / ESTUDIO:"
+                android:textColor="@color/text_muted"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_pen_class"
+                style="@style/QuickToolButton"
+                android:text="▶ Clase"
+                android:textColor="#EF4444" />
+
+            <TextView
+                android:id="@+id/btn_pen_study"
+                style="@style/QuickToolButton"
+                android:text="👁 Repaso"
+                android:textColor="#A78BFA" />
+        </LinearLayout>
+
         <!-- Barra de herramientas del lápiz (visible en modo Lápiz) -->
         <HorizontalScrollView
             android:id="@+id/toolbar_pen"
@@ -419,18 +450,6 @@
                     style="@style/QuickToolButton"
                     android:text="⬛ Tapar"
                     android:textColor="#CBD5E1" />
-
-                <TextView
-                    android:id="@+id/btn_pen_class"
-                    style="@style/QuickToolButton"
-                    android:text="▶ Clase"
-                    android:textColor="#EF4444" />
-
-                <TextView
-                    android:id="@+id/btn_pen_study"
-                    style="@style/QuickToolButton"
-                    android:text="👁 Repaso"
-                    android:textColor="#A78BFA" />
 
                 <TextView
                     android:id="@+id/btn_pen_highlight"

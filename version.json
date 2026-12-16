@@ -1,6 +1,6 @@
 {
-  "versionCode": 13,
-  "versionName": "1.2.0",
+  "versionCode": 14,
+  "versionName": "1.2.1",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.2.0 (Formador PRO): ▶ Modo Clase con puntero láser rojo efímero + 👁 Modo Repaso activo sobre pines ① ② ③ para memorizar EuroCop."
+  "notes": "Versión 1.2.1: Franja dedicada AULA / ESTUDIO (▶ Clase con láser y 👁 Repaso) separada limpiamente de la barra de Creación del lápiz."
 }
