@@ -2,6 +2,12 @@
 
 > **Regla específica de proyecto (2026-12-16):** Proyecto de uso exclusivo de Lendo (igual que `identificacion` y `Calendario_Turnos`): tras compilar y pasar tests con éxito, se puede subir directamente a GitHub OTA y enviar APK a Telegram sin espera intermedia.
 
+## Hito v1.7.0 (build 35 · 2026-12-16) — Blindaje Completo: Reordenar Páginas + Auto-Reajuste de Pines + Compresión Full HD en Visor de Aula
+- **Reordenar páginas (`NoteModel.swapSlides`, `MainActivity.renderPhotoStrip`):** botones `◀ Mover` y `Mover ▶` en la barra de páginas para intercalar cualquier página en el orden deseado.
+- **Reajuste automático de saltos de pines (`NoteModel.java`):** al mover o borrar páginas, todos los pines con salto (`ts`) se reindexan automáticamente para no dejar nunca un enlace roto.
+- **Visor de Aula `.html` optimizado (`MainActivity.compressImageForAulaHtml`):** las fotos incrustadas se escalan a máximo `1920 px` (Full HD) y JPEG 82 %, manteniendo nitidez perfecta en 70" con un peso ~5× menor.
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.7.0.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
+
 ## Hito v1.6.4 (build 34 · 2026-12-16) — Fecha y Hora Automática en el Archivo del Visor de Aula
 - **Nombre con fecha y hora (`MainActivity.java`):** el archivo exportado para el aula pasa a nombrarse `CuadernoPolicial_Aula_dd-MM-yyyy_HH-mm.html` para reconocer al instante la última versión en Telegram, Descargas o pendrive.
 - **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.6.4.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.

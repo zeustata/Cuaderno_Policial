@@ -1,6 +1,6 @@
 {
-  "versionCode": 34,
-  "versionName": "1.6.4",
+  "versionCode": 35,
+  "versionName": "1.7.0",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.6.4: El archivo del Visor de Aula ahora incluye fecha y hora en el nombre (ej. CuadernoPolicial_Aula_16-12-2026_19-18.html) para identificar siempre la última versión."
+  "notes": "Versión 1.7.0: Reordenar páginas (◀ Mover / Mover ▶), reajuste automático de saltos de pines al mover o borrar páginas, y compresión Full HD (1920px) de fotos al generar el Visor de Aula (.html)."
 }

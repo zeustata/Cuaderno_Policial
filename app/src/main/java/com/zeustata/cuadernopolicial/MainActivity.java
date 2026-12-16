@@ -1416,6 +1416,52 @@ public class MainActivity extends AppCompatActivity {
         }
         if (isPresentationMode()) return;
 
+        if (photos.size() > 1 && activePhotoIndex > 0) {
+            TextView moveLeft = new TextView(this);
+            moveLeft.setText("◀ Mover");
+            moveLeft.setTextSize(11.5f);
+            moveLeft.setPadding(dp(9), dp(4), dp(9), dp(4));
+            moveLeft.setBackgroundResource(R.drawable.bg_pill_glass);
+            moveLeft.setTextColor(getColor(R.color.accent_gold));
+            LinearLayout.LayoutParams lpMl = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lpMl.setMarginEnd(dp(6));
+            moveLeft.setLayoutParams(lpMl);
+            moveLeft.setOnClickListener(v -> {
+                saveCurrentSlideInkToModel();
+                int target = activePhotoIndex - 1;
+                if (activePage.swapSlides(activePhotoIndex, target)) {
+                    activePhotoIndex = target;
+                    loadActivePhotoIntoCanvas();
+                    saveActivePageSilent();
+                }
+            });
+            containerPhotoTabs.addView(moveLeft);
+        }
+
+        if (photos.size() > 1 && activePhotoIndex < photos.size() - 1) {
+            TextView moveRight = new TextView(this);
+            moveRight.setText("Mover ▶");
+            moveRight.setTextSize(11.5f);
+            moveRight.setPadding(dp(9), dp(4), dp(9), dp(4));
+            moveRight.setBackgroundResource(R.drawable.bg_pill_glass);
+            moveRight.setTextColor(getColor(R.color.accent_gold));
+            LinearLayout.LayoutParams lpMr = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lpMr.setMarginEnd(dp(6));
+            moveRight.setLayoutParams(lpMr);
+            moveRight.setOnClickListener(v -> {
+                saveCurrentSlideInkToModel();
+                int target = activePhotoIndex + 1;
+                if (activePage.swapSlides(activePhotoIndex, target)) {
+                    activePhotoIndex = target;
+                    loadActivePhotoIntoCanvas();
+                    saveActivePageSilent();
+                }
+            });
+            containerPhotoTabs.addView(moveRight);
+        }
+
         TextView addMore = new TextView(this);
         addMore.setText("+ Página");
         addMore.setTextSize(11.5f);
@@ -1810,14 +1856,12 @@ public class MainActivity extends AppCompatActivity {
                 if (files != null) {
                     for (File f : files) {
                         if (!f.isFile()) continue;
-                        byte[] data = java.nio.file.Files.readAllBytes(f.toPath());
+                        byte[] data = compressImageForAulaHtml(f);
                         String b64 = android.util.Base64.encodeToString(data, android.util.Base64.NO_WRAP);
-                        String low = f.getName().toLowerCase(java.util.Locale.ROOT);
-                        String mime = low.endsWith(".png") ? "image/png" : "image/jpeg";
                         if (!firstImg) imgJson.append(',');
                         firstImg = false;
                         imgJson.append(org.json.JSONObject.quote(f.getName()))
-                                .append(":\"data:").append(mime).append(";base64,").append(b64).append('"');
+                                .append(":\"data:image/jpeg;base64,").append(b64).append('"');
                     }
                 }
             }
@@ -1845,6 +1889,36 @@ public class MainActivity extends AppCompatActivity {
         } catch (Exception e) {
             Toast.makeText(this, "Error al generar Visor de Aula: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
+    }
+
+    private byte[] compressImageForAulaHtml(File file) throws Exception {
+        try {
+            Bitmap bmp;
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                android.graphics.ImageDecoder.Source src = android.graphics.ImageDecoder.createSource(file);
+                bmp = android.graphics.ImageDecoder.decodeBitmap(src, (decoder, info, s) ->
+                        decoder.setAllocator(android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE));
+            } else {
+                bmp = BitmapFactory.decodeFile(file.getAbsolutePath());
+            }
+            if (bmp != null) {
+                int w = bmp.getWidth();
+                int h = bmp.getHeight();
+                int maxDim = 1920;
+                if (w > maxDim || h > maxDim) {
+                    float ratio = Math.min((float) maxDim / w, (float) maxDim / h);
+                    Bitmap scaled = Bitmap.createScaledBitmap(bmp, Math.round(w * ratio), Math.round(h * ratio), true);
+                    if (scaled != bmp) bmp.recycle();
+                    bmp = scaled;
+                }
+                java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+                bmp.compress(Bitmap.CompressFormat.JPEG, 82, baos);
+                bmp.recycle();
+                return baos.toByteArray();
+            }
+        } catch (Exception ignored) {
+        }
+        return java.nio.file.Files.readAllBytes(file.toPath());
     }
 
     private byte[] loadVisorHtmlAsset() {

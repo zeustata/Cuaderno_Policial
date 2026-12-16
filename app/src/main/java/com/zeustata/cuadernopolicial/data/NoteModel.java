@@ -83,8 +83,74 @@ public class NoteModel {
             photoFiles.remove(index);
             if (index < slideStrokes.size()) slideStrokes.remove(index);
             if (index < slidePins.size()) slidePins.remove(index);
+            reindexPinTargetsAfterRemove(index);
         }
         imageFileName = photoFiles.isEmpty() ? "" : photoFiles.get(0);
+        strokesJson = slideStrokes.isEmpty() ? "[]" : slideStrokes.get(0);
+        pinsJson = slidePins.isEmpty() ? "[]" : slidePins.get(0);
+    }
+
+    public boolean swapSlides(int idxA, int idxB) {
+        getAllPhotos();
+        ensureSlideArrays();
+        int n = photoFiles.size();
+        if (idxA < 0 || idxB < 0 || idxA >= n || idxB >= n || idxA == idxB) return false;
+        java.util.Collections.swap(photoFiles, idxA, idxB);
+        java.util.Collections.swap(slideStrokes, idxA, idxB);
+        java.util.Collections.swap(slidePins, idxA, idxB);
+        reindexPinTargetsAfterSwap(idxA, idxB);
+        imageFileName = photoFiles.get(0);
+        strokesJson = slideStrokes.get(0);
+        pinsJson = slidePins.get(0);
+        return true;
+    }
+
+    private void reindexPinTargetsAfterRemove(int removedIdx) {
+        for (int i = 0; i < slidePins.size(); i++) {
+            try {
+                JSONArray arr = new JSONArray(slidePins.get(i));
+                boolean changed = false;
+                for (int j = 0; j < arr.length(); j++) {
+                    JSONObject p = arr.getJSONObject(j);
+                    if (p.has("ts")) {
+                        int ts = p.optInt("ts", -1);
+                        if (ts == removedIdx) {
+                            p.remove("ts");
+                            changed = true;
+                        } else if (ts > removedIdx) {
+                            p.put("ts", ts - 1);
+                            changed = true;
+                        }
+                    }
+                }
+                if (changed) slidePins.set(i, arr.toString());
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private void reindexPinTargetsAfterSwap(int a, int b) {
+        for (int i = 0; i < slidePins.size(); i++) {
+            try {
+                JSONArray arr = new JSONArray(slidePins.get(i));
+                boolean changed = false;
+                for (int j = 0; j < arr.length(); j++) {
+                    JSONObject p = arr.getJSONObject(j);
+                    if (p.has("ts")) {
+                        int ts = p.optInt("ts", -1);
+                        if (ts == a) {
+                            p.put("ts", b);
+                            changed = true;
+                        } else if (ts == b) {
+                            p.put("ts", a);
+                            changed = true;
+                        }
+                    }
+                }
+                if (changed) slidePins.set(i, arr.toString());
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     private void ensureSlideArrays() {
