@@ -45,77 +45,46 @@ public class NotebookStore {
         areas.clear();
         notes.clear();
         if (!storageFile.exists()) {
-            seedDefaults();
             save();
             return;
         }
         try {
             String json = readFile(storageFile);
             parseJsonIntoMemory(json);
-            if (areas.isEmpty()) {
-                seedDefaults();
-                save();
-            } else {
-                migrateLegacyStarterNote();
-            }
+            removePreinstalledEurocopIfUnused();
         } catch (Exception e) {
-            seedDefaults();
+            areas.clear();
+            notes.clear();
         }
     }
 
-    private void migrateLegacyStarterNote() {
-        boolean changed = false;
-        for (NoteModel n : notes) {
-            if (n.content != null && n.content.contains("Resumen de bloques principales para orientarte en el despacho:")) {
-                n.content = n.content.replace(
-                        "Resumen de bloques principales para orientarte en el despacho:",
-                        "Resumen de bloques principales:");
-                changed = true;
+    private void removePreinstalledEurocopIfUnused() {
+        AreaModel preinstalled = null;
+        for (AreaModel a : areas) {
+            if (EUROCOP_AREA_ID.equals(a.id)) {
+                preinstalled = a;
+                break;
             }
         }
-        if (changed) {
+        if (preinstalled == null) return;
+
+        List<NoteModel> eurocopNotes = new ArrayList<>();
+        boolean hasUserNotes = false;
+        for (NoteModel n : notes) {
+            if (EUROCOP_AREA_ID.equals(n.areaId)) {
+                eurocopNotes.add(n);
+                boolean isStarter = "Mapa rápido de módulos de EuroCop Police".equals(n.title)
+                        && (n.getAllPhotos().isEmpty());
+                if (!isStarter) {
+                    hasUserNotes = true;
+                }
+            }
+        }
+        if (!hasUserNotes) {
+            areas.remove(preinstalled);
+            notes.removeAll(eurocopNotes);
             save();
         }
-    }
-
-    private void seedDefaults() {
-        AreaModel eurocop = new AreaModel(
-                EUROCOP_AREA_ID,
-                "EuroCop Police",
-                "ERP Policial · Desktop y Mobile",
-                "#38BDF8",
-                Arrays.asList(
-                        "Administración y Permisos",
-                        "Tráfico y Euro-OTD",
-                        "SIGEM-092",
-                        "Atestados y Judicial",
-                        "Turnos e Inventario",
-                        "EuroCop Mobile",
-                        "Incidencias y Trucos"
-                )
-        );
-        areas.add(eurocop);
-
-        NoteModel guide = new NoteModel();
-        guide.areaId = EUROCOP_AREA_ID;
-        guide.submodule = "Administración y Permisos";
-        guide.title = "Mapa rápido de módulos de EuroCop Police";
-        guide.tag = "Chuleta";
-        guide.pinned = true;
-        guide.content = "Resumen de bloques principales:\n\n"
-                + "1. Administración y Parametrización\n"
-                + "   - Alta/baja de agentes, perfiles, permisos y plantillas.\n"
-                + "   - Callejero municipal / GIS y mantenimiento de tablas.\n\n"
-                + "2. Tráfico y Sanciones (EuroCop Traffic / Euro-OTD)\n"
-                + "   - Atestados, accidentes, grúa y expedientes sancionadores.\n"
-                + "   - Integración con DGT, TESTRA y radares/OCR.\n\n"
-                + "3. Emergencias y Sala (SIGEM-092)\n"
-                + "   - Recepción de avisos, despacho de patrullas y enlace 112.\n\n"
-                + "4. Gestión Interna y Movilidad\n"
-                + "   - Cuadrantes/turnos, inventario/armería, registro y EuroCop Mobile.\n\n"
-                + "[ ] Anotar contacto de soporte interno / técnico de EuroCop\n"
-                + "[ ] Apuntar rutas de menús más usadas en el despacho";
-        notes.add(guide);
     }
 
     public synchronized boolean save() {

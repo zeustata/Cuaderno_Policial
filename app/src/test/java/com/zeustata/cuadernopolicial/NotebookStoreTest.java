@@ -22,15 +22,12 @@ public class NotebookStoreTest {
     public TemporaryFolder tempFolder = new TemporaryFolder();
 
     @Test
-    public void seedsEuroCopAreaAndStarterNote() throws Exception {
+    public void startsEmptyWithoutPreinstalledEuroCopArea() throws Exception {
         File db = new File(tempFolder.getRoot(), "test_notebook.json");
         NotebookStore store = new NotebookStore(db);
 
-        AreaModel eurocop = store.getAreaById(NotebookStore.EUROCOP_AREA_ID);
-        assertNotNull(eurocop);
-        assertEquals("EuroCop Police", eurocop.name);
-        assertTrue(eurocop.submodules.contains("Tráfico y Euro-OTD"));
-        assertEquals(1, store.countNotesForArea(NotebookStore.EUROCOP_AREA_ID));
+        assertEquals(0, store.getAreas().size());
+        assertEquals(null, store.getAreaById(NotebookStore.EUROCOP_AREA_ID));
     }
 
     @Test

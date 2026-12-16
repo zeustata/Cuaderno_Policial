@@ -1,6 +1,6 @@
 {
-  "versionCode": 20,
-  "versionName": "1.5.0",
+  "versionCode": 21,
+  "versionName": "1.5.1",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.5.0: Acción configurable por pin (solo texto explicativo o salto a una diapositiva concreta) y nuevo panel visual moderno de herramientas de creación."
+  "notes": "Versión 1.5.1: Eliminada la carpeta preinstalada EuroCop Police (la app arranca limpia y ya no vuelve a crearla)."
 }
