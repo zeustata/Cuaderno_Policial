@@ -1172,7 +1172,7 @@ public class MainActivity extends AppCompatActivity {
         for (int i = 0; i < photos.size(); i++) {
             final int idx = i;
             TextView tab = new TextView(this);
-            tab.setText("📷 Foto " + (i + 1));
+            tab.setText("🖼 Diap. " + (i + 1));
             tab.setTextSize(11.5f);
             tab.setPadding(dp(10), dp(4), dp(10), dp(4));
             boolean sel = (i == activePhotoIndex);
@@ -1189,13 +1189,41 @@ public class MainActivity extends AppCompatActivity {
             containerPhotoTabs.addView(tab);
         }
         TextView addMore = new TextView(this);
-        addMore.setText("+ Otra foto");
+        addMore.setText("+ Diapositiva");
         addMore.setTextSize(11.5f);
         addMore.setPadding(dp(10), dp(4), dp(10), dp(4));
         addMore.setBackgroundResource(R.drawable.bg_pill_glass);
         addMore.setTextColor(getColor(R.color.accent_emerald));
+        LinearLayout.LayoutParams lpAdd = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lpAdd.setMarginEnd(dp(6));
+        addMore.setLayoutParams(lpAdd);
         addMore.setOnClickListener(v -> showPhotoSourceDialog());
         containerPhotoTabs.addView(addMore);
+
+        TextView delSlide = new TextView(this);
+        delSlide.setText("🗑 Borrar diap. " + (activePhotoIndex + 1));
+        delSlide.setTextSize(11.5f);
+        delSlide.setPadding(dp(10), dp(4), dp(10), dp(4));
+        delSlide.setBackgroundResource(R.drawable.bg_pill_glass);
+        delSlide.setTextColor(getColor(R.color.accent_rose));
+        delSlide.setOnClickListener(v -> {
+            new AlertDialog.Builder(this)
+                    .setTitle("Borrar Diapositiva " + (activePhotoIndex + 1))
+                    .setMessage("¿Quieres eliminar esta diapositiva de la página?")
+                    .setPositiveButton("Borrar", (d, w) -> {
+                        activePage.removePhotoAt(activePhotoIndex);
+                        if (activePhotoIndex >= activePage.getAllPhotos().size()) {
+                            activePhotoIndex = Math.max(0, activePage.getAllPhotos().size() - 1);
+                        }
+                        loadActivePhotoIntoCanvas();
+                        saveActivePageSilent();
+                        Toast.makeText(this, "Diapositiva eliminada", Toast.LENGTH_SHORT).show();
+                    })
+                    .setNegativeButton("Cancelar", null)
+                    .show();
+        });
+        containerPhotoTabs.addView(delSlide);
     }
 
     private void setChecklistMode(boolean enabled) {
