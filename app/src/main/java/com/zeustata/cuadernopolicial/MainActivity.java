@@ -865,7 +865,7 @@ public class MainActivity extends AppCompatActivity {
         android.widget.Spinner spAction = buildPinActionSpinner(-1);
         box.addView(spAction);
 
-        new AlertDialog.Builder(this)
+        AlertDialog dlg = new AlertDialog.Builder(this)
                 .setTitle("Nuevo punto " + nextNum)
                 .setView(box)
                 .setPositiveButton("Guardar punto", (d, w) -> {
@@ -885,7 +885,9 @@ public class MainActivity extends AppCompatActivity {
                     drawingCanvas.setPinMode(false);
                     updatePinButtonState();
                 })
-                .show();
+                .create();
+        attachStylusKeyboardSupport(dlg, et);
+        dlg.show();
     }
 
     private void showPinDetailDialog(DrawingCanvasView.PinMarker pin) {
@@ -957,7 +959,7 @@ public class MainActivity extends AppCompatActivity {
         android.widget.Spinner spAction = buildPinActionSpinner(pin.targetSlide);
         box.addView(spAction);
 
-        new AlertDialog.Builder(this)
+        AlertDialog dlg = new AlertDialog.Builder(this)
                 .setTitle("Editar punto " + pin.number)
                 .setView(box)
                 .setPositiveButton("Guardar", (d, w) -> {
@@ -970,7 +972,9 @@ public class MainActivity extends AppCompatActivity {
                     saveActivePageSilent();
                 })
                 .setNegativeButton("Cancelar", null)
-                .show();
+                .create();
+        attachStylusKeyboardSupport(dlg, et);
+        dlg.show();
     }
 
     private void launchVoiceDictation(EditText target) {
@@ -1499,7 +1503,7 @@ public class MainActivity extends AppCompatActivity {
         });
         layout.addView(tvColor);
 
-        new AlertDialog.Builder(this)
+        AlertDialog dlg = new AlertDialog.Builder(this)
                 .setTitle("Nueva libreta")
                 .setView(layout)
                 .setPositiveButton("Crear", (d, w) -> {
@@ -1515,7 +1519,39 @@ public class MainActivity extends AppCompatActivity {
                     Toast.makeText(this, "Libreta «" + name + "» creada", Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Cancelar", null)
-                .show();
+                .create();
+        attachStylusKeyboardSupport(dlg, etName, etSub);
+        dlg.show();
+    }
+
+    private void attachStylusKeyboardSupport(AlertDialog dialog, EditText primaryField, EditText... extraFields) {
+        java.util.List<EditText> all = new java.util.ArrayList<>();
+        all.add(primaryField);
+        if (extraFields != null) {
+            for (EditText e : extraFields) {
+                if (e != null) all.add(e);
+            }
+        }
+        for (EditText et : all) {
+            if (android.os.Build.VERSION.SDK_INT >= 34) {
+                et.setAutoHandwritingEnabled(false);
+            }
+            et.setOnClickListener(v -> forceShowKeyboard(et));
+        }
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setSoftInputMode(
+                    android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        }
+        dialog.setOnShowListener(d -> primaryField.postDelayed(() -> forceShowKeyboard(primaryField), 120));
+    }
+
+    private void forceShowKeyboard(EditText et) {
+        et.requestFocus();
+        android.view.inputmethod.InputMethodManager imm =
+                (android.view.inputmethod.InputMethodManager) getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            imm.showSoftInput(et, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+        }
     }
 
     private void showOptionsMenu(View anchor) {

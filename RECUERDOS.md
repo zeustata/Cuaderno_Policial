@@ -2,6 +2,10 @@
 
 > **Regla específica de proyecto (2026-12-16):** Proyecto de uso exclusivo de Lendo (igual que `identificacion` y `Calendario_Turnos`): tras compilar y pasar tests con éxito, se puede subir directamente a GitHub OTA y enviar APK a Telegram sin espera intermedia.
 
+## Hito v1.5.2 (build 22 · 2026-12-16) — Teclado Automático con Lápiz (Honor Magic-Pencil)
+- **Soporte de teclado en diálogos (`MainActivity.attachStylusKeyboardSupport`):** en `Nueva libreta`, `Nuevo punto` y `Editar punto` se desactiva `autoHandwritingEnabled` (API 34+), se activa `SOFT_INPUT_STATE_ALWAYS_VISIBLE` y se fuerza `InputMethodManager.showSoftInput()` al abrir el diálogo y al tocar el campo con el lápiz.
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.5.2.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
+
 ## Hito v1.5.1 (build 21 · 2026-12-16) — Eliminación de Carpeta Preinstalada EuroCop
 - **Arranque limpio (`NotebookStore.java`):** eliminado `seedDefaults()` que creaba automáticamente la libreta `EuroCop Police` (`area_eurocop_police`) y su nota de ejemplo. Añadida limpieza automática segura `removePreinstalledEurocopIfUnused()` para borrarla también en instalaciones existentes si solo contiene la nota de ejemplo sin fotos ni apuntes propios.
 - **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.5.1.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
