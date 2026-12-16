@@ -350,7 +350,7 @@
                 android:gravity="center"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
-                android:text="📷 Foto"
+                android:text="+ Nueva página"
                 android:textColor="@color/accent_emerald"
                 android:textSize="13sp"
                 android:textStyle="bold" />

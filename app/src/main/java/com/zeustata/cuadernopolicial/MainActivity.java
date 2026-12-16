@@ -435,9 +435,16 @@ public class MainActivity extends AppCompatActivity {
 
         findViewById(R.id.btn_page_photo).setOnClickListener(v -> showPhotoSourceDialog());
         findViewById(R.id.btn_page_save).setOnClickListener(v -> {
-            v.performHapticFeedback(HapticFeedbackConstants.CONFIRM);
-            saveActivePageSilent();
-            Toast.makeText(this, "Tutorial guardado", Toast.LENGTH_SHORT).show();
+            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            new AlertDialog.Builder(this)
+                    .setTitle("Guardar tutorial")
+                    .setMessage("¿Quieres guardar los cambios de este tutorial?")
+                    .setPositiveButton("Guardar", (d, w) -> {
+                        saveActivePageSilent();
+                        Toast.makeText(this, "Tutorial guardado", Toast.LENGTH_SHORT).show();
+                    })
+                    .setNegativeButton("Cancelar", null)
+                    .show();
         });
 
         // Desplegable tipo Office para herramientas de creación/edición
@@ -1242,14 +1249,27 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showPhotoSourceDialog() {
-        String[] options = new String[]{"📷 Hacer foto con la cámara", "🖼 Elegir foto de la galería"};
+        String[] options = new String[]{
+                "⬜ Página en blanco (cuadrícula)",
+                "🖼 Elegir foto de la galería",
+                "📷 Hacer foto con la cámara"
+        };
         new AlertDialog.Builder(this)
-                .setTitle("Añadir foto de fondo")
+                .setTitle("Nueva página")
                 .setItems(options, (d, which) -> {
                     if (which == 0) {
-                        launchCameraForPage();
-                    } else {
+                        if (activePage == null) return;
+                        saveCurrentSlideInkToModel();
+                        activePage.addPhotoFile("__BLANK__");
+                        activePhotoIndex = activePage.getAllPhotos().size() - 1;
+                        setEditorMode(true);
+                        loadActivePhotoIntoCanvas();
+                        saveActivePageSilent();
+                        Toast.makeText(this, "Página " + (activePhotoIndex + 1) + " en blanco añadida", Toast.LENGTH_SHORT).show();
+                    } else if (which == 1) {
                         pickGalleryLauncher.launch("image/*");
+                    } else {
+                        launchCameraForPage();
                     }
                 })
                 .show();
@@ -1317,7 +1337,14 @@ public class MainActivity extends AppCompatActivity {
         }
         drawingCanvas.importStrokesJson(activePage.getStrokesForSlide(activePhotoIndex));
         drawingCanvas.importPinsJson(activePage.getPinsForSlide(activePhotoIndex));
-        loadPhotoIntoCanvas(photos.get(activePhotoIndex));
+        String currentSlideFile = photos.get(activePhotoIndex);
+        if ("__BLANK__".equals(currentSlideFile)) {
+            drawingCanvas.setBackgroundPhoto(null);
+            drawingCanvas.resetZoom();
+            btnPageRemovePhoto.setVisibility(View.GONE);
+        } else {
+            loadPhotoIntoCanvas(currentSlideFile);
+        }
         renderPhotoStrip(photos);
     }
 

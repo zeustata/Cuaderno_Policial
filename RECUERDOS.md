@@ -2,6 +2,11 @@
 
 > **Regla específica de proyecto (2026-12-16):** Proyecto de uso exclusivo de Lendo (igual que `identificacion` y `Calendario_Turnos`): tras compilar y pasar tests con éxito, se puede subir directamente a GitHub OTA y enviar APK a Telegram sin espera intermedia.
 
+## Hito v1.5.8 (build 28 · 2026-12-16) — «+ Nueva página» (En blanco / Galería / Cámara) + Confirmación al Guardar
+- **Selector completo de nueva página (`activity_main.xml`, `MainActivity.showPhotoSourceDialog`):** el botón superior pasa a `+ Nueva página` y ofrece `⬜ Página en blanco (cuadrícula)` (`__BLANK__` con sus propios trazos y pines independientes), `🖼 Elegir foto de la galería` y `📷 Hacer foto con la cámara`.
+- **Confirmación al guardar (`MainActivity.java`):** pulsar `Guardar` ahora abre un diálogo de confirmación (`¿Quieres guardar los cambios de este tutorial?`) antes de guardar.
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.5.8.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
+
 ## Hito v1.5.7 (build 27 · 2026-12-16) — Ventanas Emergentes Dark-Glass Redondeadas (Ley 14)
 - **Tema global de diálogos (`bg_dialog_dark_glass.xml`, `themes.xml`):** sustituidos todos los `AlertDialog` grises/cuadrados por defecto de Android por `CuadernoDialogTheme` (fondo azul noche `#0D1526`, esquinas redondeadas `22dp`, borde cristal `#2C4366`, botones positivos en dorado policial y neutros en azul cielo).
 - **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.5.7.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
