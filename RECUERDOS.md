@@ -2,6 +2,11 @@
 
 > **Regla específica de proyecto (2026-12-16):** Proyecto de uso exclusivo de Lendo (igual que `identificacion` y `Calendario_Turnos`): tras compilar y pasar tests con éxito, se puede subir directamente a GitHub OTA y enviar APK a Telegram sin espera intermedia.
 
+## Hito v1.8.0 (build 36 · 2026-12-16) — Exportar Un Solo Tutorial Interactivo (.html) + Modo Estudio Genérico
+- **Privacidad por tutorial (`MainActivity.java`):** nueva opción **`🖥️ Tutorial interactivo Windows (.html) — Solo este tutorial`** en `↗ Exportar`, que genera un único archivo `.html` autocontenido exclusivamente con ese tutorial y sus fotos (comprimidas Full HD), sin incluir el resto de tus libretas.
+- **Modo Estudio genérico:** sustituida la referencia residual a `EuroCop` por *"¿Recuerdas qué hace este punto o paso?"*.
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.8.0.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
+
 ## Hito v1.7.0 (build 35 · 2026-12-16) — Blindaje Completo: Reordenar Páginas + Auto-Reajuste de Pines + Compresión Full HD en Visor de Aula
 - **Reordenar páginas (`NoteModel.swapSlides`, `MainActivity.renderPhotoStrip`):** botones `◀ Mover` y `Mover ▶` en la barra de páginas para intercalar cualquier página en el orden deseado.
 - **Reajuste automático de saltos de pines (`NoteModel.java`):** al mover o borrar páginas, todos los pines con salto (`ts`) se reindexan automáticamente para no dejar nunca un enlace roto.

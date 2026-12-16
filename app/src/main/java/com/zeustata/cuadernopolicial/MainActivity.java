@@ -955,7 +955,7 @@ public class MainActivity extends AppCompatActivity {
         if (studyMode) {
             new AlertDialog.Builder(this)
                     .setTitle("🧠 Modo Repaso · Punto " + pin.number)
-                    .setMessage("¿Recuerdas qué hace este paso o botón en EuroCop?\n\nPiénsalo antes de revelar la respuesta.")
+                    .setMessage("¿Recuerdas qué hace este punto o paso?\n\nPiénsalo antes de revelar la respuesta.")
                     .setPositiveButton("👁 Revelar explicación", (d, w) -> showPinDetailDialogInternal(pin))
                     .setNegativeButton("Cerrar", null)
                     .show();
@@ -1055,6 +1055,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void showExportFormatDialog() {
         String[] formats = new String[]{
+                "🖥️ Tutorial interactivo Windows (.html) — Solo este tutorial",
                 "📘 Manual de Formación (.pdf) — Oficial Policía Local",
                 "📄 PDF sencillo (.pdf) — con foto y lápiz",
                 "📝 Word (.docx)",
@@ -1063,9 +1064,10 @@ public class MainActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle("Exportar tutorial · Elige formato")
                 .setItems(formats, (d, which) -> {
-                    if (which == 0) pendingExportFormat = "manual";
-                    else if (which == 1) pendingExportFormat = "pdf";
-                    else if (which == 2) pendingExportFormat = "docx";
+                    if (which == 0) pendingExportFormat = "html";
+                    else if (which == 1) pendingExportFormat = "manual";
+                    else if (which == 2) pendingExportFormat = "pdf";
+                    else if (which == 3) pendingExportFormat = "docx";
                     else pendingExportFormat = "txt";
                     showExportDestinationDialog();
                 })
@@ -1087,6 +1089,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private String getMimeForFormat(String fmt) {
+        if ("html".equals(fmt)) return "text/html";
         if ("docx".equals(fmt)) return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
         if ("txt".equals(fmt)) return "text/plain";
         return "application/pdf";
@@ -1094,6 +1097,44 @@ public class MainActivity extends AppCompatActivity {
 
     private void writeExportToStream(OutputStream os, String fmt) throws Exception {
         String nbName = activeNotebook != null ? activeNotebook.name : "";
+        if ("html".equals(fmt)) {
+            saveCurrentSlideInkToModel();
+            byte[] templateBytes = loadVisorHtmlAsset();
+            if (templateBytes == null) throw new IllegalStateException("Plantilla HTML no encontrada");
+            String template = new String(templateBytes, StandardCharsets.UTF_8);
+
+            org.json.JSONObject root = new org.json.JSONObject();
+            root.put("schemaVersion", 1);
+            org.json.JSONArray areasArr = new org.json.JSONArray();
+            if (activeNotebook != null) areasArr.put(activeNotebook.toJson());
+            root.put("areas", areasArr);
+            org.json.JSONArray notesArr = new org.json.JSONArray();
+            notesArr.put(activePage.toJson());
+            root.put("notes", notesArr);
+            String dbJson = root.toString().replace("</", "<\\/");
+
+            StringBuilder imgJson = new StringBuilder("{");
+            File imgDir = getPageImagesDir();
+            boolean firstImg = true;
+            for (String pf : activePage.getAllPhotos()) {
+                if (pf == null || pf.isEmpty() || "__BLANK__".equals(pf)) continue;
+                File f = new File(imgDir, pf);
+                if (!f.exists() || !f.isFile()) continue;
+                byte[] data = compressImageForAulaHtml(f);
+                String b64 = android.util.Base64.encodeToString(data, android.util.Base64.NO_WRAP);
+                if (!firstImg) imgJson.append(',');
+                firstImg = false;
+                imgJson.append(org.json.JSONObject.quote(pf))
+                        .append(":\"data:image/jpeg;base64,").append(b64).append('"');
+            }
+            imgJson.append('}');
+
+            String payload = "<script>window.__EMBEDDED_DB__=" + dbJson
+                    + ";window.__EMBEDDED_IMAGES__=" + imgJson + ";</script>";
+            String finalHtml = template.replace("<!--__EMBEDDED_PAYLOAD__-->", payload);
+            os.write(finalHtml.getBytes(StandardCharsets.UTF_8));
+            return;
+        }
         if ("docx".equals(fmt)) {
             PagePdfExporter.exportPageToDocx(os, nbName, activePage);
         } else if ("txt".equals(fmt)) {
