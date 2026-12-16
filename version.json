@@ -1,6 +1,6 @@
 {
-  "versionCode": 15,
-  "versionName": "1.3.0",
+  "versionCode": 16,
+  "versionName": "1.3.1",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.3.0: Menú desplegable tipo Office (◯ Rodear ▾) para todas las herramientas de creación, dejando la barra ultralimpia sin scroll."
+  "notes": "Versión 1.3.1: Al tocar un pin ① ② ③ muestra el texto emergente sin salir de la foto, con «Quitar pin», «Editar» y botón «➡ Ir a diapositiva N» si la página tiene más fotos."
 }

@@ -793,18 +793,30 @@ public class MainActivity extends AppCompatActivity {
                 ? pin.text.trim()
                 : extractNumberedLineFromText(pin.number);
         if (display.isEmpty()) {
-            display = "(Sin explicación todavía. Pulsa «Ir al texto» o «Editar» para añadirla.)";
+            display = "(Sin explicación todavía. Pulsa «Editar» para añadirla.)";
         }
-        new AlertDialog.Builder(this)
+        int totalPhotos = (activePage != null) ? activePage.getAllPhotos().size() : 0;
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
                 .setTitle("Punto " + pin.number)
                 .setMessage(display)
-                .setPositiveButton("Ir al texto", (d, w) -> jumpToNumberInText(pin.number))
                 .setNeutralButton("Editar", (d, w) -> showEditPinDialog(pin))
                 .setNegativeButton("Quitar pin", (d, w) -> {
                     drawingCanvas.removePin(pin);
                     saveActivePageSilent();
-                })
-                .show();
+                });
+        if (totalPhotos > 1) {
+            int nextIdx = (activePhotoIndex + 1) % totalPhotos;
+            String slideLabel = (activePhotoIndex + 1 < totalPhotos)
+                    ? ("➡ Ir a diapositiva " + (nextIdx + 1))
+                    : "⬅ Volver a diapositiva 1";
+            builder.setPositiveButton(slideLabel, (d, w) -> {
+                activePhotoIndex = nextIdx;
+                loadActivePhotoIntoCanvas();
+            });
+        } else {
+            builder.setPositiveButton("Cerrar", null);
+        }
+        builder.show();
     }
 
     private void showEditPinDialog(DrawingCanvasView.PinMarker pin) {

@@ -2,6 +2,10 @@
 
 > **Regla específica de proyecto (2026-12-16):** Proyecto de uso exclusivo de Lendo (igual que `identificacion` y `Calendario_Turnos`): tras compilar y pasar tests con éxito, se puede subir directamente a GitHub OTA y enviar APK a Telegram sin espera intermedia.
 
+## Hito v1.3.1 (build 16 · 2026-12-16) — Pines como Diapositivas Interactivas (Emergente sin salir de la foto)
+- **Flujo de presentación en pines (`MainActivity.showPinDetailDialogInternal`):** al tocar cualquier pin `① ② ③` muestra el texto emergente sin saltar a la pestaña de Texto; ofrece **`Quitar pin`**, **`Editar`** y, si la página tiene varias fotos (`Foto 2`, `Foto 3`…), muestra el botón directo **`➡ Ir a diapositiva N`** (o **`⬅ Volver a diapositiva 1`**) para avanzar como presentación.
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.3.1.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
+
 ## Hito v1.3.0 (build 15 · 2026-12-16) — Desplegable de Creación tipo Office (`PopupMenu`)
 - **Barra ultralimpia (`activity_main.xml`, `MainActivity.java`):** sustituidos los 8 botones individuales de creación por un único botón desplegable tipo Microsoft Office (**`btn_pen_tools_menu`**, ej. `◯ Rodear ▾`) que muestra siempre la herramienta activa y despliega `PopupMenu` con las 9 herramientas (`① Pin`, `◯ Rodear`, `✎ Libre`, `▭ Recuadro`, `△ Triángulo`, `↗ Flecha`, `⬛ Tapar LOPD`, `🖍 Subrayar`, `⌫ Goma`).
 - **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.3.0.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
