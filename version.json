@@ -1,6 +1,6 @@
 {
-  "versionCode": 26,
-  "versionName": "1.5.6",
+  "versionCode": 27,
+  "versionName": "1.5.7",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.5.6: Pulsación larga sobre cualquier tutorial para renombrarlo o eliminarlo (con teclado automático compatible con lápiz)."
+  "notes": "Versión 1.5.7: Rediseño integral de todas las ventanas emergentes (fondo azul noche oscuro, esquinas redondeadas 22dp, borde cristal azulado y botones dorados/azul cielo)."
 }

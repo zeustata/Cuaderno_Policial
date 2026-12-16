@@ -11,6 +11,35 @@
         <item name="android:navigationBarColor">@color/bg_night</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="alertDialogTheme">@style/CuadernoDialogTheme</item>
+        <item name="android:alertDialogTheme">@style/CuadernoDialogTheme</item>
+    </style>
+
+    <style name="CuadernoDialogTheme" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog_dark_glass</item>
+        <item name="colorPrimary">@color/accent_gold</item>
+        <item name="colorAccent">@color/accent_gold</item>
+        <item name="colorControlActivated">@color/accent_sky</item>
+        <item name="colorControlNormal">#475569</item>
+        <item name="android:textColorPrimary">#F8FAFC</item>
+        <item name="android:textColorSecondary">#94A3B8</item>
+        <item name="android:backgroundDimAmount">0.68</item>
+        <item name="buttonBarPositiveButtonStyle">@style/CuadernoDialogButtonPositive</item>
+        <item name="buttonBarNegativeButtonStyle">@style/CuadernoDialogButtonNegative</item>
+        <item name="buttonBarNeutralButtonStyle">@style/CuadernoDialogButtonNeutral</item>
+    </style>
+
+    <style name="CuadernoDialogButtonPositive" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/accent_gold</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="CuadernoDialogButtonNegative" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">#94A3B8</item>
+    </style>
+
+    <style name="CuadernoDialogButtonNeutral" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/accent_sky</item>
     </style>
 
     <style name="QuickToolButton">

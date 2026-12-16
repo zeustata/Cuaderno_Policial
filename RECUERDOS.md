@@ -2,6 +2,10 @@
 
 > **Regla específica de proyecto (2026-12-16):** Proyecto de uso exclusivo de Lendo (igual que `identificacion` y `Calendario_Turnos`): tras compilar y pasar tests con éxito, se puede subir directamente a GitHub OTA y enviar APK a Telegram sin espera intermedia.
 
+## Hito v1.5.7 (build 27 · 2026-12-16) — Ventanas Emergentes Dark-Glass Redondeadas (Ley 14)
+- **Tema global de diálogos (`bg_dialog_dark_glass.xml`, `themes.xml`):** sustituidos todos los `AlertDialog` grises/cuadrados por defecto de Android por `CuadernoDialogTheme` (fondo azul noche `#0D1526`, esquinas redondeadas `22dp`, borde cristal `#2C4366`, botones positivos en dorado policial y neutros en azul cielo).
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.5.7.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
+
 ## Hito v1.5.6 (build 26 · 2026-12-16) — Renombrado y Borrado de Tutoriales por Pulsación Larga
 - **Pulsación larga en lista de tutoriales (`NoteAdapter.java`, `MainActivity.showRenameTutorialDialog`):** manteniendo pulsado cualquier tutorial dentro de una libreta se abre el diálogo para renombrarlo (con teclado automático compatible con Honor Magic-Pencil) o eliminarlo con confirmación.
 - **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.5.6.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a `@lendo_IA_Bot`.
