@@ -421,6 +421,18 @@
                     android:textColor="#CBD5E1" />
 
                 <TextView
+                    android:id="@+id/btn_pen_class"
+                    style="@style/QuickToolButton"
+                    android:text="▶ Clase"
+                    android:textColor="#EF4444" />
+
+                <TextView
+                    android:id="@+id/btn_pen_study"
+                    style="@style/QuickToolButton"
+                    android:text="👁 Repaso"
+                    android:textColor="#A78BFA" />
+
+                <TextView
                     android:id="@+id/btn_pen_highlight"
                     style="@style/QuickToolButton"
                     android:text="🖍 Subrayar"

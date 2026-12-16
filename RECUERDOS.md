@@ -1,5 +1,10 @@
 # RECUERDOS.md — Cuaderno Policial (zeustata)
 
+## Hito v1.2.0 (build 13 · 2026-12-16) — Formador PRO (Modo Clase con Puntero Láser + Modo Repaso Activo)
+- **Modo Clase / Puntero Láser (`DrawingCanvasView.java`, `activity_main.xml`, `MainActivity.java`):** botón **`▶ Clase` (`🔴 Láser ON`)** que convierte el Honor Magic-Pencil o dedo en un puntero láser rojo luminoso con estela que se desvanece automáticamente en `1,8 s` sin ensuciar los apuntes.
+- **Modo Repaso Activo (`MainActivity.java`, `activity_main.xml`):** botón **`👁 Repaso` (`👁 Repaso ON`)** que intercepta los toques en pines `① ② ③` preguntando si recuerdas el paso antes de pulsar **`👁 Revelar explicación`**.
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.2.0.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial`, enviado a `@lendo_IA_Bot` y sincronizado en Bóveda Drive.
+
 ## Hito v1.1.0 (build 12 · 2026-12-16) — Pack Formación Visual (Flecha + Censura LOPD + Manual PDF Oficial)
 - **Nuevas herramientas de formación (`DrawingCanvasView.java`, `activity_main.xml`, `MainActivity.java`):**
   - **`↗ Flecha` (`shapeType = "arrow"`):** flecha dorada señalizadora con punta triangular rellena para marcar botones exactos en capturas de EuroCop.

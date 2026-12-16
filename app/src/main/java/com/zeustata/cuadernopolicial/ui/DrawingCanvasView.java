@@ -83,6 +83,10 @@ public class DrawingCanvasView extends View {
     private boolean highlighterMode = false;
     private String currentShapeType = "oval"; // "free", "oval", "rect", "triangle"
     private boolean eraserMode = false;
+    private boolean laserMode = false;
+    private final List<float[]> laserPoints = new ArrayList<>(); // [nx, ny, timestampMs]
+    private final Paint laserGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint laserCorePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private boolean stylusOnlyMode = false;
     private String paperStyle = "grid"; // "grid", "lined", "plain"
 
@@ -267,11 +271,30 @@ public class DrawingCanvasView extends View {
         this.currentShapeType = shapeType != null ? shapeType : "free";
         this.eraserMode = false;
         this.pinMode = false;
+        this.laserMode = false;
     }
 
     public void setEraserMode(boolean enabled) {
         this.eraserMode = enabled;
-        if (enabled) this.pinMode = false;
+        if (enabled) {
+            this.pinMode = false;
+            this.laserMode = false;
+        }
+    }
+
+    public void setLaserMode(boolean enabled) {
+        this.laserMode = enabled;
+        if (enabled) {
+            this.eraserMode = false;
+            this.pinMode = false;
+        } else {
+            this.laserPoints.clear();
+            invalidate();
+        }
+    }
+
+    public boolean isLaserMode() {
+        return laserMode;
     }
 
     public void setStylusOnlyMode(boolean enabled) {
@@ -385,6 +408,39 @@ public class DrawingCanvasView extends View {
             canvas.drawCircle(cx, cy, radius, pinBorderPaint);
             canvas.drawText(String.valueOf(p.number), cx, cy + textOffsetY, pinTextPaint);
         }
+        drawLaserTrail(canvas, w, h, density);
+    }
+
+    private void drawLaserTrail(Canvas canvas, int w, int h, float density) {
+        if (laserPoints.isEmpty()) return;
+        long now = android.os.SystemClock.uptimeMillis();
+        long ttl = 1800L;
+        laserPoints.removeIf(pt -> (now - (long) pt[2]) > ttl);
+        if (laserPoints.isEmpty()) return;
+
+        laserGlowPaint.setStyle(Paint.Style.STROKE);
+        laserGlowPaint.setStrokeCap(Paint.Cap.ROUND);
+        laserGlowPaint.setStrokeWidth(14f * density);
+        laserGlowPaint.setColor(Color.parseColor("#EF4444"));
+
+        laserCorePaint.setStyle(Paint.Style.STROKE);
+        laserCorePaint.setStrokeCap(Paint.Cap.ROUND);
+        laserCorePaint.setStrokeWidth(4.5f * density);
+        laserCorePaint.setColor(Color.parseColor("#FEF2F2"));
+
+        for (int i = 1; i < laserPoints.size(); i++) {
+            float[] a = laserPoints.get(i - 1);
+            float[] b = laserPoints.get(i);
+            float age = (now - (long) b[2]) / (float) ttl;
+            float alpha = Math.max(0f, 1f - age);
+            float dist = (float) Math.hypot((b[0] - a[0]) * w, (b[1] - a[1]) * h);
+            if (dist > 140f * density) continue; // salto entre trazos distintos
+            laserGlowPaint.setAlpha((int) (alpha * 165));
+            laserCorePaint.setAlpha((int) (alpha * 255));
+            canvas.drawLine(a[0] * w, a[1] * h, b[0] * w, b[1] * h, laserGlowPaint);
+            canvas.drawLine(a[0] * w, a[1] * h, b[0] * w, b[1] * h, laserCorePaint);
+        }
+        postInvalidateOnAnimation();
     }
 
     private PinMarker findPinAt(float px, float py) {
@@ -606,6 +662,11 @@ public class DrawingCanvasView extends View {
                 if (pinMode) {
                     return true;
                 }
+                if (laserMode) {
+                    laserPoints.add(new float[]{nx, ny, (float) android.os.SystemClock.uptimeMillis()});
+                    invalidate();
+                    return true;
+                }
                 if (useEraser) {
                     eraseNear(nx, ny);
                 } else {
@@ -621,6 +682,11 @@ public class DrawingCanvasView extends View {
 
             case MotionEvent.ACTION_MOVE:
                 if (pendingTapPin != null || pinMode) {
+                    return true;
+                }
+                if (laserMode) {
+                    laserPoints.add(new float[]{nx, ny, (float) android.os.SystemClock.uptimeMillis()});
+                    invalidate();
                     return true;
                 }
                 if (useEraser) {

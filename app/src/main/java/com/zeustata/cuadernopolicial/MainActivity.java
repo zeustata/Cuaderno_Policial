@@ -132,7 +132,8 @@ public class MainActivity extends AppCompatActivity {
     private String pendingExportFormat = "pdf"; // "pdf", "docx", "txt"
     private EditText activeDictationTarget = null;
     private boolean redTriangleMode = false;
-    private String activeToolId = "blue"; // "pin", "blue", "white", "red", "highlight", "eraser"
+    private String activeToolId = "blue"; // "pin", "blue", "white", "red", "arrow", "censor", "class", "highlight", "eraser"
+    private boolean studyMode = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -476,6 +477,19 @@ public class MainActivity extends AppCompatActivity {
             updateToolHighlights();
             Toast.makeText(this, "⬛ Tapar datos sensibles (LOPD)", Toast.LENGTH_SHORT).show();
         });
+        findViewById(R.id.btn_pen_class).setOnClickListener(v -> {
+            boolean next = !drawingCanvas.isLaserMode();
+            drawingCanvas.setLaserMode(next);
+            activeToolId = next ? "class" : "blue";
+            if (!next) drawingCanvas.setPenTool(Color.parseColor("#38BDF8"), 3.2f, false, "oval");
+            updateToolHighlights();
+            Toast.makeText(this, next ? "▶ Modo Clase ON (Puntero láser rojo)" : "Modo Clase OFF", Toast.LENGTH_SHORT).show();
+        });
+        findViewById(R.id.btn_pen_study).setOnClickListener(v -> {
+            studyMode = !studyMode;
+            updateToolHighlights();
+            Toast.makeText(this, studyMode ? "👁 Modo Repaso ON (toca los pines ① ② ③ para probar tu memoria)" : "Modo Repaso OFF", Toast.LENGTH_SHORT).show();
+        });
         findViewById(R.id.btn_pen_highlight).setOnClickListener(v -> {
             drawingCanvas.setPenTool(Color.parseColor("#FACC15"), 14f, true, "free");
             activeToolId = "highlight";
@@ -704,6 +718,12 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btn_pen_red).setBackgroundResource("red".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
         findViewById(R.id.btn_pen_arrow).setBackgroundResource("arrow".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
         findViewById(R.id.btn_pen_censor).setBackgroundResource("censor".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+        TextView btnClass = findViewById(R.id.btn_pen_class);
+        btnClass.setBackgroundResource(drawingCanvas.isLaserMode() ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+        btnClass.setText(drawingCanvas.isLaserMode() ? "🔴 Láser ON" : "▶ Clase");
+        TextView btnStudy = findViewById(R.id.btn_pen_study);
+        btnStudy.setBackgroundResource(studyMode ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
+        btnStudy.setText(studyMode ? "👁 Repaso ON" : "👁 Repaso");
         findViewById(R.id.btn_pen_highlight).setBackgroundResource("highlight".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
         findViewById(R.id.btn_pen_eraser).setBackgroundResource("eraser".equals(activeToolId) ? R.drawable.bg_pill_selected : R.drawable.bg_pill_glass);
     }
@@ -748,6 +768,19 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showPinDetailDialog(DrawingCanvasView.PinMarker pin) {
+        if (studyMode) {
+            new AlertDialog.Builder(this)
+                    .setTitle("🧠 Modo Repaso · Punto " + pin.number)
+                    .setMessage("¿Recuerdas qué hace este paso o botón en EuroCop?\n\nPiénsalo antes de revelar la respuesta.")
+                    .setPositiveButton("👁 Revelar explicación", (d, w) -> showPinDetailDialogInternal(pin))
+                    .setNegativeButton("Cerrar", null)
+                    .show();
+            return;
+        }
+        showPinDetailDialogInternal(pin);
+    }
+
+    private void showPinDetailDialogInternal(DrawingCanvasView.PinMarker pin) {
         String display = (pin.text != null && !pin.text.trim().isEmpty())
                 ? pin.text.trim()
                 : extractNumberedLineFromText(pin.number);
