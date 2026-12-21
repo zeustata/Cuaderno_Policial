@@ -70,7 +70,7 @@ public class UpdateChecker {
                 String apkUrl = obj.optString("apkUrl", "");
                 String notes = obj.optString("notes", "");
 
-                if (remoteCode > BuildConfig.VERSION_CODE && !apkUrl.isEmpty()) {
+                if (remoteCode > BuildConfig.VERSION_CODE && isTrustedUpdateUrl(apkUrl)) {
                     UpdateInfo info = new UpdateInfo(remoteCode, remoteName, apkUrl, notes);
                     mainHandler.post(() -> callback.onUpdateAvailable(info));
                 } else {
@@ -82,5 +82,20 @@ public class UpdateChecker {
                 if (conn != null) conn.disconnect();
             }
         }).start();
+    }
+
+    public static boolean isTrustedUpdateUrl(String rawUrl) {
+        if (rawUrl == null || rawUrl.isEmpty()) return false;
+        try {
+            URL u = new URL(rawUrl);
+            if (!"https".equalsIgnoreCase(u.getProtocol())) return false;
+            String host = u.getHost() != null ? u.getHost().toLowerCase() : "";
+            String path = u.getPath() != null ? u.getPath() : "";
+            if ("github.com".equals(host) && path.startsWith("/zeustata/Cuaderno_Policial/")) return true;
+            if ("raw.githubusercontent.com".equals(host) && path.startsWith("/zeustata/Cuaderno_Policial/")) return true;
+            return "objects.githubusercontent.com".equals(host) || "release-assets.githubusercontent.com".equals(host);
+        } catch (Exception e) {
+            return false;
+        }
     }
 }

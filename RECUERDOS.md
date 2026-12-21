@@ -1,5 +1,12 @@
 # RECUERDOS.md — Cuaderno Policial (zeustata)
 
+## 🛡️ Blindaje de Ciberseguridad (2026-12-21 · Pendiente de push/OTA)
+- **Cifrado en reposo AES-256-GCM + `AndroidKeyStore` (`NotebookStore.java`):** Migración transparente automática de `cuaderno_policial_v1.json` a `cuaderno_policial_v1.enc` (con borrado seguro del archivo plano heredado), manteniendo compatibilidad 100 % con los tests unitarios JVM.
+- **Protección de pantalla (`AppPreferences.java`):** `isFlagSecureEnabled()` activado a `true` por defecto.
+- **Actualizador blindado (`UpdateChecker.java`):** Validación estricta HTTPS + lista blanca de dominios GitHub oficiales (`isTrustedUpdateUrl`).
+- **Visor de Aula (`Visor_Aula_CuadernoPolicial.html`):** Añadida cabecera CSP estricta 100 % offline (`default-src 'none'`).
+- **Verificación local:** `gradlew testDebugUnitTest` superado (`BUILD SUCCESSFUL`).
+
 > **Regla específica de proyecto (2026-12-16):** Proyecto de uso exclusivo de Lendo (igual que `identificacion` y `Calendario_Turnos`): tras compilar y pasar tests con éxito, se puede subir directamente a GitHub OTA y enviar APK a Telegram sin espera intermedia.
 
 ## Hito v1.8.0 (build 36 · 2026-12-16) — Exportar Un Solo Tutorial Interactivo (.html) + Modo Estudio Genérico

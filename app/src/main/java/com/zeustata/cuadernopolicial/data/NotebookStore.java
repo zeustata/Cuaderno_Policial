@@ -1,6 +1,8 @@
 package com.zeustata.cuadernopolicial.data;
 
 import android.content.Context;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -15,6 +17,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -24,26 +27,78 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+
 public class NotebookStore {
-    private static final String FILE_NAME = "cuaderno_policial_v1.json";
+    private static final String LEGACY_PLAIN_FILE_NAME = "cuaderno_policial_v1.json";
+    private static final String ENCRYPTED_FILE_NAME = "cuaderno_policial_v1.enc";
+    private static final String KEYSTORE_PROVIDER = "AndroidKeyStore";
+    private static final String KEY_ALIAS = "zeustata_cuaderno_policial_v1";
+    private static final String CIPHER_TRANSFORMATION = "AES/GCM/NoPadding";
+    private static final int GCM_TAG_BITS = 128;
     public static final String EUROCOP_AREA_ID = "area_eurocop_police";
 
     private final File storageFile;
+    private final File legacyPlainFile;
+    private final boolean useEncryption;
     private final List<AreaModel> areas = new ArrayList<>();
     private final List<NoteModel> notes = new ArrayList<>();
 
     public NotebookStore(Context context) {
-        this(new File(context.getFilesDir(), FILE_NAME));
+        File dir = context.getApplicationContext().getFilesDir();
+        this.storageFile = new File(dir, ENCRYPTED_FILE_NAME);
+        this.legacyPlainFile = new File(dir, LEGACY_PLAIN_FILE_NAME);
+        this.useEncryption = true;
+        load();
     }
 
     public NotebookStore(File storageFile) {
         this.storageFile = storageFile;
+        this.legacyPlainFile = null;
+        this.useEncryption = false;
         load();
     }
 
     public synchronized void load() {
         areas.clear();
         notes.clear();
+        if (useEncryption) {
+            if (storageFile.exists() && storageFile.length() > 0L) {
+                try {
+                    String json = readEncryptedFile(storageFile);
+                    parseJsonIntoMemory(json);
+                    removePreinstalledEurocopIfUnused();
+                    if (legacyPlainFile != null && legacyPlainFile.exists()) {
+                        //noinspection ResultOfMethodCallIgnored
+                        legacyPlainFile.delete();
+                    }
+                    return;
+                } catch (Exception e) {
+                    areas.clear();
+                    notes.clear();
+                }
+            }
+            if (legacyPlainFile != null && legacyPlainFile.exists() && legacyPlainFile.length() > 0L) {
+                try {
+                    String json = readFile(legacyPlainFile);
+                    parseJsonIntoMemory(json);
+                    removePreinstalledEurocopIfUnused();
+                    if (save()) {
+                        //noinspection ResultOfMethodCallIgnored
+                        legacyPlainFile.delete();
+                    }
+                    return;
+                } catch (Exception e) {
+                    areas.clear();
+                    notes.clear();
+                }
+            }
+            save();
+            return;
+        }
         if (!storageFile.exists()) {
             save();
             return;
@@ -90,9 +145,11 @@ public class NotebookStore {
     public synchronized boolean save() {
         try {
             String json = exportBackupJson();
+            byte[] plainBytes = json.getBytes(StandardCharsets.UTF_8);
+            byte[] outBytes = useEncryption ? encryptBytes(plainBytes) : plainBytes;
             File tmp = new File(storageFile.getParentFile(), storageFile.getName() + ".tmp");
             try (FileOutputStream fos = new FileOutputStream(tmp)) {
-                fos.write(json.getBytes(StandardCharsets.UTF_8));
+                fos.write(outBytes);
                 fos.getFD().sync();
             }
             if (storageFile.exists() && !storageFile.delete()) {
@@ -101,6 +158,72 @@ public class NotebookStore {
             return tmp.renameTo(storageFile);
         } catch (Exception e) {
             return false;
+        }
+    }
+
+    private static byte[] encryptBytes(byte[] plainBytes) throws Exception {
+        SecretKey key = getOrCreateSecretKey();
+        Cipher cipher = Cipher.getInstance(CIPHER_TRANSFORMATION);
+        cipher.init(Cipher.ENCRYPT_MODE, key);
+        byte[] iv = cipher.getIV();
+        byte[] cipherBytes = cipher.doFinal(plainBytes);
+        byte[] payload = new byte[1 + iv.length + cipherBytes.length];
+        payload[0] = (byte) iv.length;
+        System.arraycopy(iv, 0, payload, 1, iv.length);
+        System.arraycopy(cipherBytes, 0, payload, 1 + iv.length, cipherBytes.length);
+        return payload;
+    }
+
+    private static String readEncryptedFile(File file) throws Exception {
+        byte[] allBytes = readRawBytes(file);
+        if (allBytes.length < 2) {
+            throw new IllegalStateException("Archivo cifrado vacío");
+        }
+        int ivLen = allBytes[0] & 0xFF;
+        if (ivLen <= 0 || 1 + ivLen >= allBytes.length) {
+            throw new IllegalStateException("Formato de archivo cifrado inválido");
+        }
+        byte[] iv = new byte[ivLen];
+        System.arraycopy(allBytes, 1, iv, 0, ivLen);
+        byte[] cipherBytes = new byte[allBytes.length - 1 - ivLen];
+        System.arraycopy(allBytes, 1 + ivLen, cipherBytes, 0, cipherBytes.length);
+        SecretKey key = getOrCreateSecretKey();
+        Cipher cipher = Cipher.getInstance(CIPHER_TRANSFORMATION);
+        cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(GCM_TAG_BITS, iv));
+        byte[] plainBytes = cipher.doFinal(cipherBytes);
+        return new String(plainBytes, StandardCharsets.UTF_8);
+    }
+
+    private static SecretKey getOrCreateSecretKey() throws Exception {
+        KeyStore keyStore = KeyStore.getInstance(KEYSTORE_PROVIDER);
+        keyStore.load(null);
+        KeyStore.Entry entry = keyStore.getEntry(KEY_ALIAS, null);
+        if (entry instanceof KeyStore.SecretKeyEntry) {
+            return ((KeyStore.SecretKeyEntry) entry).getSecretKey();
+        }
+        KeyGenerator keyGenerator = KeyGenerator.getInstance(
+                KeyProperties.KEY_ALGORITHM_AES, KEYSTORE_PROVIDER);
+        KeyGenParameterSpec spec = new KeyGenParameterSpec.Builder(
+                KEY_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .setRandomizedEncryptionRequired(true)
+                .build();
+        keyGenerator.init(spec);
+        return keyGenerator.generateKey();
+    }
+
+    private static byte[] readRawBytes(File file) throws Exception {
+        try (FileInputStream fis = new FileInputStream(file);
+             ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = fis.read(buf)) != -1) {
+                bos.write(buf, 0, n);
+            }
+            return bos.toByteArray();
         }
     }
 

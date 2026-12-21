@@ -24,7 +24,7 @@ public class AppPreferences {
     }
 
     public boolean isFlagSecureEnabled() {
-        return prefs.getBoolean(KEY_FLAG_SECURE, false);
+        return prefs.getBoolean(KEY_FLAG_SECURE, true);
     }
 
     public void setFlagSecureEnabled(boolean enabled) {
