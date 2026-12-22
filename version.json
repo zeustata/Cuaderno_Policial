@@ -1,6 +1,6 @@
 {
-  "versionCode": 36,
-  "versionName": "1.8.0",
+  "versionCode": 37,
+  "versionName": "1.8.1",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.8.0: Nueva opción «🖥️ Tutorial interactivo Windows (.html) — Solo este tutorial» en ↗ Exportar para compartir un único tutorial sin exponer el resto de tus libretas. Limpiado texto residual de EuroCop en Modo Estudio."
+  "notes": "Versión 1.8.1: Blindaje de ciberseguridad — cifrado automático en reposo AES-256-GCM + AndroidKeyStore (cuaderno_policial_v1.enc), FLAG_SECURE activado por defecto, lista blanca HTTPS en el actualizador OTA y CSP estricta offline en el Visor de Aula."
 }
