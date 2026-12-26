@@ -44,6 +44,7 @@ public class NotebookStore {
     private final File storageFile;
     private final File legacyPlainFile;
     private final boolean useEncryption;
+    private boolean loadFailed = false;
     private final List<AreaModel> areas = new ArrayList<>();
     private final List<NoteModel> notes = new ArrayList<>();
 
@@ -62,9 +63,14 @@ public class NotebookStore {
         load();
     }
 
+    public synchronized boolean isLoadFailed() {
+        return loadFailed;
+    }
+
     public synchronized void load() {
         areas.clear();
         notes.clear();
+        loadFailed = false;
         if (useEncryption) {
             if (storageFile.exists() && storageFile.length() > 0L) {
                 try {
@@ -77,8 +83,11 @@ public class NotebookStore {
                     }
                     return;
                 } catch (Exception e) {
+                    // Nunca sobrescribir un archivo cifrado existente con un cuaderno vacío ante fallo puntual de KeyStore
                     areas.clear();
                     notes.clear();
+                    loadFailed = true;
+                    return;
                 }
             }
             if (legacyPlainFile != null && legacyPlainFile.exists() && legacyPlainFile.length() > 0L) {
@@ -94,6 +103,8 @@ public class NotebookStore {
                 } catch (Exception e) {
                     areas.clear();
                     notes.clear();
+                    loadFailed = true;
+                    return;
                 }
             }
             save();
@@ -110,6 +121,9 @@ public class NotebookStore {
         } catch (Exception e) {
             areas.clear();
             notes.clear();
+            if (storageFile.length() > 0L) {
+                loadFailed = true;
+            }
         }
     }
 
@@ -143,6 +157,10 @@ public class NotebookStore {
     }
 
     public synchronized boolean save() {
+        if (loadFailed && areas.isEmpty() && notes.isEmpty()
+                && storageFile.exists() && storageFile.length() > 0L) {
+            return false;
+        }
         try {
             String json = exportBackupJson();
             byte[] plainBytes = json.getBytes(StandardCharsets.UTF_8);
@@ -152,10 +170,15 @@ public class NotebookStore {
                 fos.write(outBytes);
                 fos.getFD().sync();
             }
-            if (storageFile.exists() && !storageFile.delete()) {
-                // Fallback: renameTo may still overwrite on Linux/Android
+            if (tmp.renameTo(storageFile)) {
+                loadFailed = false;
+                return true;
             }
-            return tmp.renameTo(storageFile);
+            if (storageFile.exists() && storageFile.delete() && tmp.renameTo(storageFile)) {
+                loadFailed = false;
+                return true;
+            }
+            return false;
         } catch (Exception e) {
             return false;
         }
@@ -258,6 +281,7 @@ public class NotebookStore {
                 notes.addAll(prevNotes);
                 return false;
             }
+            loadFailed = false;
             return save();
         } catch (Exception e) {
             return false;

@@ -59,4 +59,21 @@ public class NotebookStoreTest {
         assertTrue(restored.importBackupJson(backup));
         assertFalse(restored.getFilteredNotes(redes.id, "", "", "ADUC").isEmpty());
     }
+
+    @Test
+    public void doesNotOverwriteExistingUnreadableFileWithEmptyStore() throws Exception {
+        File db = new File(tempFolder.getRoot(), "corrupt_or_locked.json");
+        byte[] original = "NOT_VALID_JSON_OR_LOCKED_CIPHERTEXT".getBytes("UTF-8");
+        try (java.io.FileOutputStream fos = new java.io.FileOutputStream(db)) {
+            fos.write(original);
+        }
+
+        NotebookStore store = new NotebookStore(db);
+        assertTrue(store.isLoadFailed());
+        assertEquals(0, store.getAreas().size());
+        assertFalse(store.save());
+
+        byte[] after = java.nio.file.Files.readAllBytes(db.toPath());
+        assertTrue(Arrays.equals(original, after));
+    }
 }

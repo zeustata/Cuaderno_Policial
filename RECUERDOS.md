@@ -1,5 +1,10 @@
 # RECUERDOS.md — Cuaderno Policial (zeustata)
 
+## 🛡️ Hito v1.8.2 (build 38 · 2026-12-26) — Blindaje Anti-Sobrescritura en `NotebookStore`
+- **Protección frente a fallos puntuales de `AndroidKeyStore` (`NotebookStore.java`):** Si existe `cuaderno_policial_v1.enc` (o el heredado `cuaderno_policial_v1.json`) con datos y falla la lectura/descifrado, `load()` marca `loadFailed = true` y **retorna sin llamar a `save()`**, y `save()` bloquea cualquier sobrescritura vacía mientras el archivo siga intacto en disco. Reforzado además el renombrado atómico `.tmp -> archivo` antes de borrar el destino.
+- **Test unitario (`NotebookStoreTest.java`):** Añadido `doesNotOverwriteExistingUnreadableFileWithEmptyStore()` verificando que los bytes originales en disco nunca se pierden.
+- **Verificado y publicado:** `testDebugUnitTest` + `assembleDebug` OK (`CuadernoPolicial_v1.8.2.apk` + `CuadernoPolicial_latest.apk`), `version.json` OTA en `zeustata/Cuaderno_Policial` y enviado a Telegram.
+
 ## 🛡️ Hito v1.8.1 (build 37 · 2026-12-22) — Blindaje de Ciberseguridad
 - **Cifrado en reposo AES-256-GCM + `AndroidKeyStore` (`NotebookStore.java`):** Migración transparente automática de `cuaderno_policial_v1.json` a `cuaderno_policial_v1.enc` (con borrado seguro del archivo plano heredado), manteniendo compatibilidad 100 % con los tests unitarios JVM.
 - **Protección de pantalla (`AppPreferences.java`):** `isFlagSecureEnabled()` activado a `true` por defecto.

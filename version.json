@@ -1,6 +1,6 @@
 {
-  "versionCode": 37,
-  "versionName": "1.8.1",
+  "versionCode": 38,
+  "versionName": "1.8.2",
   "apkUrl": "https://github.com/zeustata/Cuaderno_Policial/raw/main/CuadernoPolicial_latest.apk",
-  "notes": "Versión 1.8.1: Blindaje de ciberseguridad — cifrado automático en reposo AES-256-GCM + AndroidKeyStore (cuaderno_policial_v1.enc), FLAG_SECURE activado por defecto, lista blanca HTTPS en el actualizador OTA y CSP estricta offline en el Visor de Aula."
+  "notes": "Versión 1.8.2: Blindaje anti-sobrescritura en NotebookStore — protege cuaderno_policial_v1.enc frente a fallos puntuales de AndroidKeyStore (nunca sobrescribe un archivo cifrado existente con un cuaderno vacío) y refuerza el guardado atómico."
 }
